@@ -544,8 +544,32 @@
 
   <script>
     const CATS = ['all', 'Tin hot trong ngày', 'Việt Nam', 'Quốc tế', 'IT', 'Design', 'Kế toán', 'Nhân sự', 'Edit'];
-    const state = { category: 'all', q: '', page: 1, limit: 24, total: 0, categories: {}, savedOnly: false, lastArticles: [] };
+    const initParams = new URLSearchParams(location.search);
+    const state = {
+      category: CATS.includes(initParams.get('cat')) ? initParams.get('cat') : 'all',
+      q: (initParams.get('q') || '').trim(),
+      page: Math.max(1, parseInt(initParams.get('page') || '1', 10) || 1),
+      limit: 24,
+      total: 0,
+      categories: {},
+      savedOnly: initParams.get('saved') === '1',
+      lastArticles: []
+    };
     const SAVED_KEY = 'mv_saved_articles_v1';
+    let restoreScrollPending = true;
+
+    function syncUrl() {
+      const p = new URLSearchParams();
+      if (state.savedOnly) {
+        p.set('saved', '1');
+      } else {
+        if (state.category && state.category !== 'all') p.set('cat', state.category);
+        if (state.q) p.set('q', state.q);
+        if (state.page > 1) p.set('page', String(state.page));
+      }
+      const qs = p.toString();
+      history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
+    }
 
     const $ = id => document.getElementById(id);
     const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
@@ -804,6 +828,7 @@
     }
 
     async function loadNews(forceRefresh = false) {
+      syncUrl();
       const params = new URLSearchParams({
         category: state.category,
         q: state.q,
@@ -828,6 +853,11 @@
         renderCurrent();
         renderPagination();
         $('statusText').textContent = `Hiển thị ${state.lastArticles.length} / ${state.total} bài viết`;
+        if (restoreScrollPending) {
+          restoreScrollPending = false;
+          const savedY = parseInt(sessionStorage.getItem('mv_scroll_y') || '0', 10);
+          if (savedY > 0) requestAnimationFrame(() => window.scrollTo(0, savedY));
+        }
       } catch (e) {
         $('newsGrid').innerHTML = `<div class="empty" style="grid-column:1/-1">Tạm thời không tải được bản tin. Vui lòng bấm ↻ để thử lại.</div>`;
         $('statusText').textContent = 'Không thể tải bản tin';
@@ -869,6 +899,7 @@
     $('savedFilterBtn').onclick = () => {
       state.savedOnly = !state.savedOnly;
       $('savedFilterBtn').classList.toggle('active', state.savedOnly);
+      syncUrl();
       if (state.savedOnly) renderSavedView();
       else loadNews();
     };
@@ -880,10 +911,18 @@
 
     window.addEventListener('scroll', () => {
       $('toTopBtn').classList.toggle('show', window.scrollY > 360);
+      sessionStorage.setItem('mv_scroll_y', String(Math.floor(window.scrollY)));
     }, { passive: true });
     $('toTopBtn').onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 
-    loadNews();
+    if (state.q) $('searchInput').value = state.q;
+    if (state.savedOnly) {
+      $('savedFilterBtn').classList.add('active');
+      renderTabs(0);
+      renderSavedView();
+    } else {
+      loadNews();
+    }
   </script>
 </body>
 </html>
