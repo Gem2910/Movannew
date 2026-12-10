@@ -1,8 +1,34 @@
 // Cloudflare Pages Function: GET /api/news
-// Giao tiếp 2 chiều HMAC-SHA256 + AES-256-GCM + Cloudflare Edge Cache 60s (tốc độ < 30ms)
+// Lớp 2: Khóa 2 chiều HMAC-SHA256 + Anti-Replay Nonce + AES-256-GCM + Edge Rate Limit + Input Validation
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
+const ALLOWED_CATS = new Set(['all', 'Tin hot trong ngày', 'Việt Nam', 'Quốc tế', 'IT', 'Design', 'Kế toán', 'Nhân sự', 'Edit']);
+const SEC_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'no-referrer'
+};
+
+// Sliding-window Rate Limiter (tối đa 60 req / 60s / IP)
+const ipHits = new Map();
+function checkRateLimit(ip) {
+  const now = Date.now();
+  const win = 60000;
+  let arr = ipHits.get(ip) || [];
+  arr = arr.filter(t => now - t < win);
+  if (arr.length >= 60) {
+    ipHits.set(ip, arr);
+    return false;
+  }
+  arr.push(now);
+  ipHits.set(ip, arr);
+  if (ipHits.size > 1000) {
+    const firstKey = ipHits.keys().next().value;
+    ipHits.delete(firstKey);
+  }
+  return true;
+}
 
 function toHex(buf) {
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -44,9 +70,17 @@ async function fetchAllArticles(env, forceRefresh) {
   }
 
   const ts = String(Date.now());
-  const reqSig = await hmacHex(env.BRIDGE_REQ_KEY, `GET:/api/secure/news:${ts}`);
+  const nonceBytes = new Uint8Array(16);
+  crypto.getRandomValues(nonceBytes);
+  const nonce = toHex(nonceBytes);
+  const reqSig = await hmacHex(env.BRIDGE_REQ_KEY, `GET:/api/secure/news:${ts}:${nonce}`);
+
   const upstream = await fetch(env.BRIDGE_URL, {
-    headers: { 'x-mv-ts': ts, 'x-mv-sig': reqSig }
+    headers: {
+      'x-mv-ts': ts,
+      'x-mv-nonce': nonce,
+      'x-mv-sig': reqSig
+    }
   });
   if (!upstream.ok) throw new Error('Upstream rejected');
 
@@ -57,7 +91,6 @@ async function fetchAllArticles(env, forceRefresh) {
   if (!safeEqual(packet.s, expectedResSig)) throw new Error('Key verification failed');
 
   const allItems = await decryptPayload(env.BRIDGE_RES_KEY, packet.iv, packet.d);
-  // Ưu tiên bài mới nhất có hình ảnh lên trên
   allItems.sort((a, b) => {
     const ha = a.image ? 1 : 0;
     const hb = b.image ? 1 : 0;
@@ -73,15 +106,24 @@ async function fetchAllArticles(env, forceRefresh) {
 
 export async function onRequestGet(context) {
   const { request, env } = context;
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  if (!checkRateLimit(ip)) {
+    return Response.json(
+      { success: false, error: 'Too many requests' },
+      { status: 429, headers: { ...SEC_HEADERS, 'Retry-After': '60' } }
+    );
+  }
+
   const url = new URL(request.url);
-  const category = (url.searchParams.get('category') || 'all').trim();
-  const q = (url.searchParams.get('q') || '').trim().toLowerCase();
-  const page = Math.max(1, parseInt(url.searchParams.get('page') || '1', 10) || 1);
+  const rawCat = (url.searchParams.get('category') || 'all').trim();
+  const category = ALLOWED_CATS.has(rawCat) ? rawCat : 'all';
+  const q = (url.searchParams.get('q') || '').trim().slice(0, 80).toLowerCase();
+  const page = Math.min(100, Math.max(1, parseInt(url.searchParams.get('page') || '1', 10) || 1));
   const limit = Math.min(500, Math.max(1, parseInt(url.searchParams.get('limit') || '24', 10) || 24));
   const refresh = url.searchParams.get('refresh') === '1';
 
   if (!env.BRIDGE_URL || !env.BRIDGE_REQ_KEY || !env.BRIDGE_RES_KEY) {
-    return Response.json({ success: false, error: 'Service unavailable' }, { status: 503 });
+    return Response.json({ success: false, error: 'Service unavailable' }, { status: 503, headers: SEC_HEADERS });
   }
 
   try {
@@ -92,7 +134,7 @@ export async function onRequestGet(context) {
     }
 
     let filtered = allItems;
-    if (category && category !== 'all') filtered = filtered.filter(x => x.category === category);
+    if (category !== 'all') filtered = filtered.filter(x => x.category === category);
     if (q) {
       filtered = filtered.filter(x =>
         x.title.toLowerCase().includes(q) ||
@@ -114,9 +156,9 @@ export async function onRequestGet(context) {
       categories,
       articles
     }, {
-      headers: { 'Cache-Control': 'public, max-age=60, stale-while-revalidate=120' }
+      headers: { ...SEC_HEADERS, 'Cache-Control': 'public, max-age=60, stale-while-revalidate=120' }
     });
   } catch {
-    return Response.json({ success: false, error: 'Unable to load feed' }, { status: 500 });
+    return Response.json({ success: false, error: 'Unable to load feed' }, { status: 500, headers: SEC_HEADERS });
   }
 }

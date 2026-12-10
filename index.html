@@ -607,6 +607,7 @@
 
     const $ = id => document.getElementById(id);
     const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    const safeUrl = u => (/^https?:\/\//i.test(String(u || '').trim()) ? esc(String(u).trim()) : '#');
 
     function getSaved() {
       try { return JSON.parse(localStorage.getItem(SAVED_KEY) || '[]'); } catch { return []; }
@@ -742,7 +743,7 @@
     function renderThumb(a, isHero = false) {
       const pixabay = getPixabayFallback(a);
       const svgFallback = getFallbackSvg(a.category, a.source);
-      const src = a.image ? esc(a.image) : pixabay;
+      const src = /^https?:\/\//i.test(a.image || '') ? esc(a.image) : pixabay;
       const onerr = a.image
         ? `onerror="this.onerror=function(){this.onerror=null;this.src='${svgFallback}'};this.src='${pixabay}'"`
         : `onerror="this.onerror=null;this.src='${svgFallback}'"`;
@@ -758,12 +759,12 @@
             <span class="badge" data-c="${esc(a.category)}">${esc(a.category)}</span>
             <span class="source" title="${esc(a.source)}">${esc(a.source)}</span>
           </div>
-          <a class="card-link" href="${esc(a.link || '#')}" target="_blank" rel="noopener noreferrer">${esc(a.title)}</a>
+          <a class="card-link" href="${safeUrl(a.link)}" target="_blank" rel="noopener noreferrer">${esc(a.title)}</a>
           <div class="card-footer">
             <span>🕒 ${esc(timeAgo(a.created_at))}</span>
             <div class="card-actions">
               <button class="save-btn ${saved ? 'saved' : ''}" data-save-id="${a.id}" title="${saved ? 'Bỏ lưu' : 'Lưu tin'}">${saved ? '★' : '☆'}</button>
-              <a class="read-more" href="${esc(a.link || '#')}" target="_blank" rel="noopener noreferrer">Đọc →</a>
+              <a class="read-more" href="${safeUrl(a.link)}" target="_blank" rel="noopener noreferrer">Đọc →</a>
             </div>
           </div>
         </article>`;
