@@ -605,9 +605,44 @@
       });
     }
 
+    const FALLBACK_THEMES = {
+      'Tin hot trong ngày': ['#ef4444', '#f97316', '🔥'],
+      'Việt Nam': ['#10b981', '#06b6d4', '🇻🇳'],
+      'Quốc tế': ['#0ea5e9', '#6366f1', '🌍'],
+      'IT': ['#6366f1', '#3b82f6', '💻'],
+      'Design': ['#ec4899', '#8b5cf6', '🎨'],
+      'Kế toán': ['#f59e0b', '#10b981', '📊'],
+      'Nhân sự': ['#a855f7', '#ec4899', '👥'],
+      'Edit': ['#f97316', '#ef4444', '🎬']
+    };
+
+    function getFallbackSvg(category, source) {
+      const [c1, c2, icon] = FALLBACK_THEMES[category] || ['#3b82f6', '#6366f1', '📰'];
+      const label = esc(category || 'Movan News');
+      const sub = esc((source || 'Movan News').slice(0, 26));
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${c1}" stop-opacity="0.32"/>
+            <stop offset="100%" stop-color="${c2}" stop-opacity="0.14"/>
+          </linearGradient>
+        </defs>
+        <rect width="640" height="360" fill="#0f172a"/>
+        <rect width="640" height="360" fill="url(#g)"/>
+        <circle cx="540" cy="70" r="120" fill="${c1}" fill-opacity="0.14"/>
+        <circle cx="90" cy="310" r="140" fill="${c2}" fill-opacity="0.14"/>
+        <text x="50%" y="46%" text-anchor="middle" font-size="64">${icon}</text>
+        <text x="50%" y="66%" text-anchor="middle" fill="#f1f5f9" font-family="Inter,sans-serif" font-size="22" font-weight="700">${label}</text>
+        <text x="50%" y="78%" text-anchor="middle" fill="#94a3b8" font-family="Inter,sans-serif" font-size="14">${sub}</text>
+      </svg>`;
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    }
+
     function renderThumb(a, isHero = false) {
-      if (!a.image) return '';
-      return `<div class="card-thumb" style="${isHero ? 'aspect-ratio:16/8;margin-bottom:4px' : ''}"><img src="${esc(a.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.remove()"></div>`;
+      const fallback = getFallbackSvg(a.category, a.source);
+      const src = a.image ? esc(a.image) : fallback;
+      const onerr = a.image ? `onerror="this.onerror=null;this.src='${fallback}'"` : '';
+      return `<div class="card-thumb" style="${isHero ? 'aspect-ratio:16/8;margin-bottom:4px' : ''}"><img src="${src}" alt="" loading="lazy" referrerpolicy="no-referrer" ${onerr}></div>`;
     }
 
     function renderCard(a) {

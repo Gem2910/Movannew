@@ -103,6 +103,14 @@ export async function onRequestGet(context) {
       );
     }
 
+    // Ưu tiên bài mới nhất có hình ảnh lên trên, sau đó tới các bài còn lại (mới nhất trước)
+    filtered.sort((a, b) => {
+      const ha = a.image ? 1 : 0;
+      const hb = b.image ? 1 : 0;
+      if (hb !== ha) return hb - ha;
+      return (Number(b.id) || 0) - (Number(a.id) || 0);
+    });
+
     const total = filtered.length;
     const start = (page - 1) * limit;
     const articles = filtered.slice(start, start + limit);
