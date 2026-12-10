@@ -103,7 +103,7 @@
       gap: 28px;
       white-space: nowrap;
       will-change: transform;
-      animation: ticker-scroll 55s linear infinite;
+      animation: ticker-scroll 110s linear infinite;
     }
     .ticker-viewport:hover .ticker-track { animation-play-state: paused; }
     @keyframes ticker-scroll {
@@ -884,7 +884,7 @@
       // Nhân đôi dãy tin để cuộn tròn vô tận không bị giật
       const track = $('tickerTrack');
       track.innerHTML = html + html;
-      track.style.animationDuration = `${Math.max(35, list.length * 4.5)}s`;
+      track.style.animationDuration = `${Math.max(70, list.length * 9)}s`;
       tickerBuilt = true;
     }
 
