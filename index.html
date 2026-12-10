@@ -347,6 +347,23 @@
       background: var(--surface-hover);
       box-shadow: var(--shadow);
     }
+    .card-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 11px;
+      overflow: hidden;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+    }
+    .card-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform .35s ease;
+    }
+    .card:hover .card-thumb img,
+    .hero-main:hover .card-thumb img { transform: scale(1.04); }
     .card-top {
       display: flex;
       justify-content: space-between;
@@ -588,10 +605,16 @@
       });
     }
 
+    function renderThumb(a, isHero = false) {
+      if (!a.image) return '';
+      return `<div class="card-thumb" style="${isHero ? 'aspect-ratio:16/8;margin-bottom:4px' : ''}"><img src="${esc(a.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.remove()"></div>`;
+    }
+
     function renderCard(a) {
       const saved = isSaved(a.id);
       return `
         <article class="card">
+          ${renderThumb(a)}
           <div class="card-top">
             <span class="badge" data-c="${esc(a.category)}">${esc(a.category)}</span>
             <span class="source" title="${esc(a.source)}">${esc(a.source)}</span>
@@ -635,6 +658,7 @@
         $('heroWrap').innerHTML = `
           <section class="hero">
             <a class="hero-main" href="${esc(first.link || '#')}" target="_blank" rel="noopener noreferrer">
+              ${renderThumb(first, true)}
               <div class="card-top">
                 <span class="badge" data-c="${esc(first.category)}">${esc(first.category)}</span>
                 <span class="source">${esc(first.source)}</span>
