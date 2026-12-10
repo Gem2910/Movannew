@@ -638,10 +638,56 @@
       return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
     }
 
+    const PIXABAY_POOL = {
+      'Tin hot trong ngày': [
+        'https://cdn.pixabay.com/photo/2016/11/29/09/32/concept-1868728_640.jpg',
+        'https://cdn.pixabay.com/photo/2017/05/10/19/29/robot-2301646_640.jpg'
+      ],
+      'Việt Nam': [
+        'https://cdn.pixabay.com/photo/2016/11/18/17/20/living-room-1835923_640.jpg',
+        'https://cdn.pixabay.com/photo/2015/05/31/10/55/man-791049_640.jpg'
+      ],
+      'Quốc tế': [
+        'https://cdn.pixabay.com/photo/2016/11/29/09/32/concept-1868728_640.jpg',
+        'https://cdn.pixabay.com/photo/2015/07/28/22/01/office-865091_640.jpg'
+      ],
+      'IT': [
+        'https://cdn.pixabay.com/photo/2016/11/19/14/00/code-1839406_640.jpg',
+        'https://cdn.pixabay.com/photo/2016/11/23/14/45/coding-1853305_640.jpg',
+        'https://cdn.pixabay.com/photo/2015/09/05/20/02/coding-924920_640.jpg',
+        'https://cdn.pixabay.com/photo/2017/08/10/08/47/laptop-2620118_640.jpg'
+      ],
+      'Design': [
+        'https://cdn.pixabay.com/photo/2016/03/26/13/09/workspace-1280538_640.jpg',
+        'https://cdn.pixabay.com/photo/2016/11/29/06/18/home-office-1867761_640.jpg'
+      ],
+      'Kế toán': [
+        'https://cdn.pixabay.com/photo/2015/02/02/11/09/office-620822_640.jpg',
+        'https://cdn.pixabay.com/photo/2015/01/08/18/29/entrepreneur-593358_640.jpg'
+      ],
+      'Nhân sự': [
+        'https://cdn.pixabay.com/photo/2017/07/31/11/21/people-2557396_640.jpg',
+        'https://cdn.pixabay.com/photo/2016/11/22/23/40/hands-1851218_640.jpg'
+      ],
+      'Edit': [
+        'https://cdn.pixabay.com/photo/2015/07/17/22/43/student-849825_640.jpg',
+        'https://cdn.pixabay.com/photo/2016/03/26/13/09/workspace-1280538_640.jpg'
+      ]
+    };
+
+    function getPixabayFallback(a) {
+      const pool = PIXABAY_POOL[a.category] || PIXABAY_POOL['IT'];
+      const idx = Math.abs(Number(a.id) || 0) % pool.length;
+      return pool[idx];
+    }
+
     function renderThumb(a, isHero = false) {
-      const fallback = getFallbackSvg(a.category, a.source);
-      const src = a.image ? esc(a.image) : fallback;
-      const onerr = a.image ? `onerror="this.onerror=null;this.src='${fallback}'"` : '';
+      const pixabay = getPixabayFallback(a);
+      const svgFallback = getFallbackSvg(a.category, a.source);
+      const src = a.image ? esc(a.image) : pixabay;
+      const onerr = a.image
+        ? `onerror="this.onerror=function(){this.onerror=null;this.src='${svgFallback}'};this.src='${pixabay}'"`
+        : `onerror="this.onerror=null;this.src='${svgFallback}'"`;
       return `<div class="card-thumb" style="${isHero ? 'aspect-ratio:16/8;margin-bottom:4px' : ''}"><img src="${src}" alt="" loading="lazy" referrerpolicy="no-referrer" ${onerr}></div>`;
     }
 
