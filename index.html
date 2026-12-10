@@ -257,7 +257,7 @@
 
   <main>
     <div class="meta-bar">
-      <div id="statusText">Đang tải dữ liệu từ NocoDB...</div>
+      <div id="statusText">Đang tải tin tức...</div>
       <div id="pageInfo"></div>
     </div>
     <div class="grid" id="newsGrid"></div>
@@ -322,7 +322,7 @@
         limit: String(state.limit)
       });
       if (forceRefresh) params.set('refresh', '1');
-      $('statusText').textContent = 'Đang đồng bộ tin từ NocoDB...';
+      $('statusText').textContent = 'Đang cập nhật tin mới...';
       try {
         const r = await fetch(`/api/news?${params}`);
         const d = await r.json();
@@ -332,7 +332,7 @@
         renderTabs(d.totalAll || state.total);
         renderArticles(d.articles || []);
         renderPagination();
-        $('statusText').textContent = `Nguồn: NocoDB • Hiển thị ${(d.articles || []).length} / ${state.total} bài viết`;
+        $('statusText').textContent = `Cập nhật trực tiếp • Hiển thị ${(d.articles || []).length} / ${state.total} bài viết`;
       } catch (e) {
         $('statusText').textContent = `Lỗi tải tin: ${e.message}`;
       }

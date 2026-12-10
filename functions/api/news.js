@@ -1,4 +1,48 @@
-// Cloudflare Pages Function: GET /api/news -> đọc trực tiếp từ https://db.movan.id.vn (NocoDB)
+// Cloudflare Pages Function: GET /api/news
+// Giao tiếp 2 chiều có ký HMAC-SHA256 + giải mã AES-256-GCM (không lộ thông tin DB hay khóa ra trình duyệt)
+
+const enc = new TextEncoder();
+const dec = new TextDecoder();
+
+function toHex(buf) {
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function fromB64(b64) {
+  const bin = atob(b64);
+  const arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return arr;
+}
+
+async function hmacHex(secret, message) {
+  const key = await crypto.subtle.importKey(
+    'raw',
+    enc.encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const sig = await crypto.subtle.sign('HMAC', key, enc.encode(message));
+  return toHex(sig);
+}
+
+function safeEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+async function decryptPayload(resKey, ivB64, dataB64) {
+  const keyBytes = await crypto.subtle.digest('SHA-256', enc.encode(resKey));
+  const aesKey = await crypto.subtle.importKey('raw', keyBytes, { name: 'AES-GCM' }, false, ['decrypt']);
+  const iv = fromB64(ivB64);
+  const combined = fromB64(dataB64);
+  const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, combined);
+  return JSON.parse(dec.decode(plainBuf));
+}
+
 export async function onRequestGet(context) {
   const { request, env } = context;
   const url = new URL(request.url);
@@ -7,30 +51,42 @@ export async function onRequestGet(context) {
   const page = Math.max(1, parseInt(url.searchParams.get('page') || '1', 10) || 1);
   const limit = Math.min(100, Math.max(1, parseInt(url.searchParams.get('limit') || '24', 10) || 24));
 
-  const nocoBase = (env.NOCODB_URL || 'https://db.movan.id.vn').replace(/\/+$/, '');
-  const tableId = env.NOCODB_NEWS_TABLE_ID || 'mlt5hbyq1uk4plu';
-  const token = env.NOCODB_TOKEN;
+  const bridgeUrl = env.BRIDGE_URL;
+  const reqKey = env.BRIDGE_REQ_KEY;
+  const resKey = env.BRIDGE_RES_KEY;
 
-  if (!token) {
-    return Response.json({ success: false, error: 'Missing NOCODB_TOKEN in Cloudflare Pages env' }, { status: 500 });
+  if (!bridgeUrl || !reqKey || !resKey) {
+    return Response.json({ success: false, error: 'Service unavailable' }, { status: 503 });
   }
 
   try {
-    const res = await fetch(`${nocoBase}/api/v2/tables/${tableId}/records?limit=500&sort=-Id`, {
-      headers: { 'xc-token': token },
-      cf: { cacheTtl: 30, cacheEverything: true }
-    });
-    if (!res.ok) throw new Error(`NocoDB HTTP ${res.status}`);
-    const json = await res.json();
+    // 1. Ký chiều gửi đi bằng reqKey
+    const ts = String(Date.now());
+    const reqSig = await hmacHex(reqKey, `GET:/api/secure/news:${ts}`);
 
-    const allItems = (json.list || []).map(r => ({
-      id: r.Id,
-      title: r['Tiêu đề'] || '',
-      category: r['Chuyên mục'] || 'IT',
-      source: r['Nguồn'] || '',
-      link: r['Link'] || '',
-      created_at: r['Ngày cào'] || r.CreatedAt || ''
-    })).filter(x => x.title);
+    const upstream = await fetch(bridgeUrl, {
+      headers: {
+        'x-mv-ts': ts,
+        'x-mv-sig': reqSig
+      }
+    });
+    if (!upstream.ok) {
+      return Response.json({ success: false, error: 'Upstream rejected' }, { status: 502 });
+    }
+
+    const packet = await upstream.json();
+    if (!packet || !packet.ts || !packet.iv || !packet.d || !packet.s) {
+      return Response.json({ success: false, error: 'Invalid packet' }, { status: 502 });
+    }
+
+    // 2. Kiểm tra chữ ký chiều trả về bằng resKey (chống giả mạo / sai khóa)
+    const expectedResSig = await hmacHex(resKey, `${packet.ts}.${packet.iv}.${packet.d}`);
+    if (!safeEqual(packet.s, expectedResSig)) {
+      return Response.json({ success: false, error: 'Key verification failed' }, { status: 403 });
+    }
+
+    // 3. Giải mã payload AES-256-GCM về dữ liệu tin tức
+    const allItems = await decryptPayload(resKey, packet.iv, packet.d);
 
     const categories = {};
     for (const item of allItems) {
@@ -53,7 +109,6 @@ export async function onRequestGet(context) {
 
     return Response.json({
       success: true,
-      storage: 'db.movan.id.vn',
       total,
       totalAll: allItems.length,
       page,
@@ -63,7 +118,7 @@ export async function onRequestGet(context) {
     }, {
       headers: { 'Cache-Control': 'public, max-age=30' }
     });
-  } catch (err) {
-    return Response.json({ success: false, error: err.message }, { status: 500 });
+  } catch {
+    return Response.json({ success: false, error: 'Unable to load feed' }, { status: 500 });
   }
 }
