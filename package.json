@@ -1,0 +1,9 @@
+{
+  "name": "movannew",
+  "version": "1.0.0",
+  "description": "Movannew — Web tin tức độc lập lấy dữ liệu trực tiếp từ NocoDB",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

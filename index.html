@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Movan News — Tin Tức Tổng Hợp 24/7</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: #121826;
+      --surface-hover: #192235;
+      --border: #232e45;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59,130,246,.15);
+      --hot: #ef4444;
+    }
+    body.light {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-hover: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --accent-soft: rgba(37,99,235,.1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--hot);
+      box-shadow: 0 0 12px var(--hot);
+    }
+    .search-wrap {
+      flex: 1;
+      min-width: 220px;
+      max-width: 440px;
+      margin-left: auto;
+      position: relative;
+    }
+    .search-wrap input {
+      width: 100%;
+      padding: 9px 14px 9px 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    .search-wrap input:focus { border-color: var(--accent); }
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .actions { display: flex; gap: 8px; }
+    .btn {
+      padding: 8px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: .15s;
+    }
+    .btn:hover { background: var(--surface-hover); border-color: var(--accent); }
+    .tabs-bar {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 10px 20px 14px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tabs-bar::-webkit-scrollbar { display: none; }
+    .tab {
+      white-space: nowrap;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: .15s;
+    }
+    .tab:hover { color: var(--text); border-color: var(--accent); }
+    .tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .tab .cnt {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.15);
+    }
+    main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+      transition: transform .15s, border-color .15s, background .15s;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      background: var(--surface-hover);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .badge.hot { background: rgba(239,68,68,.15); color: #f87171; }
+    .source {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--text);
+      flex: 1;
+    }
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .pagination {
+      margin-top: 28px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+    }
+    .empty {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a class="brand" href="/">
+        <span class="brand-dot"></span>
+        <span>MOVAN NEWS</span>
+      </a>
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input id="searchInput" type="search" placeholder="Tìm tiêu đề, nguồn báo, chuyên mục..." />
+      </div>
+      <div class="actions">
+        <button class="btn" id="refreshBtn">↻ Làm mới</button>
+        <button class="btn" id="themeBtn">☀️</button>
+      </div>
+    </div>
+    <div class="tabs-bar" id="tabsBar"></div>
+  </header>
+
+  <main>
+    <div class="meta-bar">
+      <div id="statusText">Đang tải dữ liệu từ NocoDB...</div>
+      <div id="pageInfo"></div>
+    </div>
+    <div class="grid" id="newsGrid"></div>
+    <div class="pagination" id="pagination"></div>
+  </main>
+
+  <script>
+    const CATS = ['all', 'Tin hot trong ngày', 'Việt Nam', 'Quốc tế', 'IT', 'Design', 'Kế toán', 'Nhân sự', 'Edit'];
+    const state = { category: 'all', q: '', page: 1, limit: 24, total: 0, categories: {} };
+
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+
+    function renderTabs(totalAll) {
+      $('tabsBar').innerHTML = CATS.map(c => {
+        const label = c === 'all' ? 'Tất cả' : c;
+        const cnt = c === 'all' ? (totalAll || 0) : (state.categories[c] || 0);
+        return `<button class="tab ${state.category === c ? 'active' : ''}" data-cat="${esc(c)}">${esc(label)} <span class="cnt">${cnt}</span></button>`;
+      }).join('');
+      $('tabsBar').querySelectorAll('.tab').forEach(btn => {
+        btn.onclick = () => { state.category = btn.dataset.cat; state.page = 1; loadNews(); };
+      });
+    }
+
+    function renderArticles(list) {
+      if (!list.length) {
+        $('newsGrid').innerHTML = `<div class="empty" style="grid-column:1/-1">Không tìm thấy bài viết nào phù hợp.</div>`;
+        return;
+      }
+      $('newsGrid').innerHTML = list.map(a => `
+        <a class="card" href="${esc(a.link || '#')}" target="_blank" rel="noopener noreferrer">
+          <div class="card-top">
+            <span class="badge ${a.category === 'Tin hot trong ngày' ? 'hot' : ''}">${esc(a.category)}</span>
+            <span class="source">${esc(a.source)}</span>
+          </div>
+          <div class="card-title">${esc(a.title)}</div>
+          <div class="card-footer">
+            <span>🕒 ${esc((a.created_at || '').slice(0, 16))}</span>
+            <span>Đọc bài →</span>
+          </div>
+        </a>
+      `).join('');
+    }
+
+    function renderPagination() {
+      const totalPages = Math.max(1, Math.ceil(state.total / state.limit));
+      $('pageInfo').textContent = `Trang ${state.page} / ${totalPages}`;
+      $('pagination').innerHTML = `
+        <button class="btn" ${state.page <= 1 ? 'disabled' : ''} id="prevBtn">← Trước</button>
+        <span style="font-size:13px;color:var(--muted)">${state.page} / ${totalPages}</span>
+        <button class="btn" ${state.page >= totalPages ? 'disabled' : ''} id="nextBtn">Sau →</button>
+      `;
+      $('prevBtn').onclick = () => { if (state.page > 1) { state.page--; loadNews(); window.scrollTo({ top: 0, behavior: 'smooth' }); } };
+      $('nextBtn').onclick = () => { if (state.page < totalPages) { state.page++; loadNews(); window.scrollTo({ top: 0, behavior: 'smooth' }); } };
+    }
+
+    async function loadNews(forceRefresh = false) {
+      const params = new URLSearchParams({
+        category: state.category,
+        q: state.q,
+        page: String(state.page),
+        limit: String(state.limit)
+      });
+      if (forceRefresh) params.set('refresh', '1');
+      $('statusText').textContent = 'Đang đồng bộ tin từ NocoDB...';
+      const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+      const apiBase = isLocal ? '/api/news' : 'https://be.movan.id.vn/api/news';
+      try {
+        const r = await fetch(`${apiBase}?${params}`);
+        const d = await r.json();
+        if (!d.success) throw new Error(d.error || 'Lỗi API');
+        state.total = d.total || 0;
+        state.categories = d.categories || {};
+        renderTabs(d.totalAll || state.total);
+        renderArticles(d.articles || []);
+        renderPagination();
+        $('statusText').textContent = `Nguồn: NocoDB • Hiển thị ${(d.articles || []).length} / ${state.total} bài viết`;
+      } catch (e) {
+        $('statusText').textContent = `Lỗi tải tin: ${e.message}`;
+      }
+    }
+
+    let searchTimer;
+    $('searchInput').addEventListener('input', e => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => { state.q = e.target.value.trim(); state.page = 1; loadNews(); }, 250);
+    });
+    $('refreshBtn').onclick = () => loadNews(true);
+    $('themeBtn').onclick = () => {
+      document.body.classList.toggle('light');
+      $('themeBtn').textContent = document.body.classList.contains('light') ? '🌙' : '☀️';
+    };
+
+    loadNews();
+  </script>
+</body>
+</html>

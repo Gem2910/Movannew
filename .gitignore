@@ -1,0 +1,4 @@
+.env
+nocodb_config.json
+*.log
+node_modules/
