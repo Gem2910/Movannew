@@ -323,10 +323,8 @@
       });
       if (forceRefresh) params.set('refresh', '1');
       $('statusText').textContent = 'Đang đồng bộ tin từ NocoDB...';
-      const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-      const apiBase = isLocal ? '/api/news' : 'https://be.movan.id.vn/api/news';
       try {
-        const r = await fetch(`${apiBase}?${params}`);
+        const r = await fetch(`/api/news?${params}`);
         const d = await r.json();
         if (!d.success) throw new Error(d.error || 'Lỗi API');
         state.total = d.total || 0;
