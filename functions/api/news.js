@@ -1,5 +1,5 @@
 // Cloudflare Pages Function: GET /api/news
-// Giao tiếp 2 chiều có ký HMAC-SHA256 + giải mã AES-256-GCM (không lộ thông tin DB hay khóa ra trình duyệt)
+// Giao tiếp 2 chiều HMAC-SHA256 + AES-256-GCM + Cloudflare Edge Cache 60s (tốc độ < 30ms)
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -16,15 +16,8 @@ function fromB64(b64) {
 }
 
 async function hmacHex(secret, message) {
-  const key = await crypto.subtle.importKey(
-    'raw',
-    enc.encode(secret),
-    { name: 'HMAC', hash: 'SHA-256' },
-    false,
-    ['sign']
-  );
-  const sig = await crypto.subtle.sign('HMAC', key, enc.encode(message));
-  return toHex(sig);
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return toHex(await crypto.subtle.sign('HMAC', key, enc.encode(message)));
 }
 
 function safeEqual(a, b) {
@@ -37,10 +30,45 @@ function safeEqual(a, b) {
 async function decryptPayload(resKey, ivB64, dataB64) {
   const keyBytes = await crypto.subtle.digest('SHA-256', enc.encode(resKey));
   const aesKey = await crypto.subtle.importKey('raw', keyBytes, { name: 'AES-GCM' }, false, ['decrypt']);
-  const iv = fromB64(ivB64);
-  const combined = fromB64(dataB64);
-  const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, combined);
+  const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(ivB64) }, aesKey, fromB64(dataB64));
   return JSON.parse(dec.decode(plainBuf));
+}
+
+async function fetchAllArticles(env, forceRefresh) {
+  const cache = caches.default;
+  const cacheKey = new Request('https://movannew-edge-cache.internal/all-articles-v1');
+
+  if (!forceRefresh) {
+    const cached = await cache.match(cacheKey);
+    if (cached) return await cached.json();
+  }
+
+  const ts = String(Date.now());
+  const reqSig = await hmacHex(env.BRIDGE_REQ_KEY, `GET:/api/secure/news:${ts}`);
+  const upstream = await fetch(env.BRIDGE_URL, {
+    headers: { 'x-mv-ts': ts, 'x-mv-sig': reqSig }
+  });
+  if (!upstream.ok) throw new Error('Upstream rejected');
+
+  const packet = await upstream.json();
+  if (!packet || !packet.ts || !packet.iv || !packet.d || !packet.s) throw new Error('Invalid packet');
+
+  const expectedResSig = await hmacHex(env.BRIDGE_RES_KEY, `${packet.ts}.${packet.iv}.${packet.d}`);
+  if (!safeEqual(packet.s, expectedResSig)) throw new Error('Key verification failed');
+
+  const allItems = await decryptPayload(env.BRIDGE_RES_KEY, packet.iv, packet.d);
+  // Ưu tiên bài mới nhất có hình ảnh lên trên
+  allItems.sort((a, b) => {
+    const ha = a.image ? 1 : 0;
+    const hb = b.image ? 1 : 0;
+    if (hb !== ha) return hb - ha;
+    return (Number(b.id) || 0) - (Number(a.id) || 0);
+  });
+
+  await cache.put(cacheKey, new Response(JSON.stringify(allItems), {
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=60' }
+  }));
+  return allItems;
 }
 
 export async function onRequestGet(context) {
@@ -49,45 +77,15 @@ export async function onRequestGet(context) {
   const category = (url.searchParams.get('category') || 'all').trim();
   const q = (url.searchParams.get('q') || '').trim().toLowerCase();
   const page = Math.max(1, parseInt(url.searchParams.get('page') || '1', 10) || 1);
-  const limit = Math.min(100, Math.max(1, parseInt(url.searchParams.get('limit') || '24', 10) || 24));
+  const limit = Math.min(500, Math.max(1, parseInt(url.searchParams.get('limit') || '24', 10) || 24));
+  const refresh = url.searchParams.get('refresh') === '1';
 
-  const bridgeUrl = env.BRIDGE_URL;
-  const reqKey = env.BRIDGE_REQ_KEY;
-  const resKey = env.BRIDGE_RES_KEY;
-
-  if (!bridgeUrl || !reqKey || !resKey) {
+  if (!env.BRIDGE_URL || !env.BRIDGE_REQ_KEY || !env.BRIDGE_RES_KEY) {
     return Response.json({ success: false, error: 'Service unavailable' }, { status: 503 });
   }
 
   try {
-    // 1. Ký chiều gửi đi bằng reqKey
-    const ts = String(Date.now());
-    const reqSig = await hmacHex(reqKey, `GET:/api/secure/news:${ts}`);
-
-    const upstream = await fetch(bridgeUrl, {
-      headers: {
-        'x-mv-ts': ts,
-        'x-mv-sig': reqSig
-      }
-    });
-    if (!upstream.ok) {
-      return Response.json({ success: false, error: 'Upstream rejected' }, { status: 502 });
-    }
-
-    const packet = await upstream.json();
-    if (!packet || !packet.ts || !packet.iv || !packet.d || !packet.s) {
-      return Response.json({ success: false, error: 'Invalid packet' }, { status: 502 });
-    }
-
-    // 2. Kiểm tra chữ ký chiều trả về bằng resKey (chống giả mạo / sai khóa)
-    const expectedResSig = await hmacHex(resKey, `${packet.ts}.${packet.iv}.${packet.d}`);
-    if (!safeEqual(packet.s, expectedResSig)) {
-      return Response.json({ success: false, error: 'Key verification failed' }, { status: 403 });
-    }
-
-    // 3. Giải mã payload AES-256-GCM về dữ liệu tin tức
-    const allItems = await decryptPayload(resKey, packet.iv, packet.d);
-
+    const allItems = await fetchAllArticles(env, refresh);
     const categories = {};
     for (const item of allItems) {
       categories[item.category] = (categories[item.category] || 0) + 1;
@@ -103,14 +101,6 @@ export async function onRequestGet(context) {
       );
     }
 
-    // Ưu tiên bài mới nhất có hình ảnh lên trên, sau đó tới các bài còn lại (mới nhất trước)
-    filtered.sort((a, b) => {
-      const ha = a.image ? 1 : 0;
-      const hb = b.image ? 1 : 0;
-      if (hb !== ha) return hb - ha;
-      return (Number(b.id) || 0) - (Number(a.id) || 0);
-    });
-
     const total = filtered.length;
     const start = (page - 1) * limit;
     const articles = filtered.slice(start, start + limit);
@@ -124,7 +114,7 @@ export async function onRequestGet(context) {
       categories,
       articles
     }, {
-      headers: { 'Cache-Control': 'public, max-age=30' }
+      headers: { 'Cache-Control': 'public, max-age=60, stale-while-revalidate=120' }
     });
   } catch {
     return Response.json({ success: false, error: 'Unable to load feed' }, { status: 500 });
