@@ -641,8 +641,7 @@
         <span class="kbd">/</span>
       </div>
       <div class="actions">
-        <a class="btn" href="https://jobs.movan.id.vn" target="_blank" rel="noopener noreferrer" style="text-decoration:none">💼 Việc làm</a>
-        <button class="btn" id="savedFilterBtn" title="Tin đã lưu">★ Đã lưu <span id="savedCount">0</span></button>
+        <button class="btn" id="homeBtn" title="Trang chủ">🏠 Home</button>
         <button class="btn" id="refreshBtn" title="Làm mới">↻</button>
         <button class="btn" id="themeBtn" title="Đổi giao diện">☀️</button>
       </div>
@@ -718,7 +717,7 @@
     }
     function setSaved(list) {
       localStorage.setItem(SAVED_KEY, JSON.stringify(list));
-      $('savedCount').textContent = list.length;
+      if ($('savedCount')) $('savedCount').textContent = list.length;
     }
     function isSaved(id) { return getSaved().some(x => x.id === id); }
     function toggleSave(article) {
@@ -763,7 +762,6 @@
       $('tabsBar').querySelectorAll('.tab').forEach(btn => {
         btn.onclick = () => {
           state.savedOnly = false;
-          $('savedFilterBtn').classList.remove('active');
           state.category = btn.dataset.cat;
           state.page = 1;
           $('catSidebar')?.classList.remove('open');
@@ -1085,14 +1083,12 @@
       $('themeBtn').textContent = '🌙';
     }
     $('todayDate').textContent = new Intl.DateTimeFormat('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date());
-    $('savedCount').textContent = getSaved().length;
 
     let searchTimer;
     $('searchInput').addEventListener('input', e => {
       clearTimeout(searchTimer);
       searchTimer = setTimeout(() => {
         state.savedOnly = false;
-        $('savedFilterBtn').classList.remove('active');
         state.q = e.target.value.trim();
         state.page = 1;
         loadNews();
@@ -1111,14 +1107,17 @@
     });
 
     $('mobileCatToggle').onclick = () => $('catSidebar').classList.toggle('open');
-    $('refreshBtn').onclick = () => { state.savedOnly = false; $('savedFilterBtn').classList.remove('active'); loadNews(true); };
-    $('savedFilterBtn').onclick = () => {
-      state.savedOnly = !state.savedOnly;
-      $('savedFilterBtn').classList.toggle('active', state.savedOnly);
-      syncUrl();
-      if (state.savedOnly) renderSavedView();
-      else loadNews();
+    $('homeBtn').onclick = () => {
+      state.savedOnly = false;
+      state.category = 'all';
+      state.q = '';
+      state.page = 1;
+      $('searchInput').value = '';
+      $('catSidebar')?.classList.remove('open');
+      loadNews();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     };
+    $('refreshBtn').onclick = () => { state.savedOnly = false; loadNews(true); };
     $('themeBtn').onclick = () => {
       const isLight = document.body.classList.toggle('light');
       localStorage.setItem('mv_theme', isLight ? 'light' : 'dark');
