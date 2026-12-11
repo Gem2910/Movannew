@@ -951,7 +951,7 @@
       }
 
       try {
-        const r = await fetch(`/api/news?limit=500${forceRefresh ? '&refresh=1' : ''}`);
+        const r = await fetch(`/api/news?limit=2500${forceRefresh ? '&refresh=1' : ''}`);
         const d = await r.json();
         if (!d.success) throw new Error(d.error || 'Không thể tải tin');
         allCache = d.articles || [];

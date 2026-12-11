@@ -119,7 +119,7 @@ export async function onRequestGet(context) {
   const category = ALLOWED_CATS.has(rawCat) ? rawCat : 'all';
   const q = (url.searchParams.get('q') || '').trim().slice(0, 80).toLowerCase();
   const page = Math.min(100, Math.max(1, parseInt(url.searchParams.get('page') || '1', 10) || 1));
-  const limit = Math.min(500, Math.max(1, parseInt(url.searchParams.get('limit') || '24', 10) || 24));
+  const limit = Math.min(2500, Math.max(1, parseInt(url.searchParams.get('limit') || '24', 10) || 24));
   const refresh = url.searchParams.get('refresh') === '1';
 
   if (!env.BRIDGE_URL || !env.BRIDGE_REQ_KEY || !env.BRIDGE_RES_KEY) {
