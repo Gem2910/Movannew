@@ -53,13 +53,17 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Breaking Ticker */
+    /* Breaking Ticker - cố định trên cùng */
     .ticker {
-      background: linear-gradient(90deg, rgba(239,68,68,.14), rgba(59,130,246,.12));
+      position: sticky;
+      top: 0;
+      z-index: 65;
+      background: linear-gradient(90deg, #1b1018, #0c1629);
       border-bottom: 1px solid var(--border);
       font-size: 12.5px;
       overflow: hidden;
     }
+    body.light .ticker { background: linear-gradient(90deg, #fef2f2, #eff6ff); }
     .ticker-inner {
       width: 100%;
       padding: 7px 24px;
@@ -130,10 +134,10 @@
     .ticker-date { color: var(--muted); white-space: nowrap; font-size: 12px; display: none; }
     @media (min-width: 640px) { .ticker-date { display: block; } }
 
-    /* Header */
+    /* Header - cố định ngay dưới thanh Tin nóng */
     header {
       position: sticky;
-      top: 0;
+      top: 34px;
       z-index: 60;
       background: rgba(7, 11, 20, 0.96);
       border-bottom: 1px solid var(--border);
@@ -233,12 +237,12 @@
     }
     .sidebar {
       position: sticky;
-      top: 74px;
+      top: 108px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 14px 10px;
-      max-height: calc(100vh - 94px);
+      max-height: calc(100vh - 124px);
       overflow-y: auto;
     }
     .sidebar-title {
