@@ -293,6 +293,23 @@
       color: var(--muted);
     }
     .tab.active .cnt { background: var(--accent); color: #fff; }
+    .mobile-cat-toggle {
+      display: none;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-2);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .mobile-cat-toggle .arrow { transition: transform .2s; color: var(--muted); }
+    .sidebar.open .mobile-cat-toggle .arrow { transform: rotate(180deg); }
     .content-col { min-width: 0; }
 
     /* Ultra-wide / TV (>= 1680px) */
@@ -306,18 +323,23 @@
       .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
 
-    /* Tablet (768px - 1023px) */
+    /* Tablet & Mobile (<= 1023px): 1 ô gọn, bấm mở bảng chọn xuống */
     @media (max-width: 1023px) {
       .layout { grid-template-columns: 1fr; gap: 14px; }
       .sidebar {
-        position: static; max-height: none; padding: 10px 12px;
+        position: static; max-height: none; padding: 8px;
         border-radius: 12px;
       }
       .sidebar-title { display: none; }
+      .mobile-cat-toggle { display: flex; }
       .tabs-bar {
-        flex-direction: row; flex-wrap: wrap; gap: 6px;
+        display: none;
+        flex-direction: column; gap: 4px;
+        margin-top: 8px; padding-top: 8px;
+        border-top: 1px solid var(--border);
       }
-      .tab { width: auto; white-space: nowrap; padding: 6px 10px; font-size: 12px; }
+      .sidebar.open .tabs-bar { display: flex; }
+      .tab { width: 100%; padding: 9px 12px; font-size: 13px; }
       .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
       .hero { grid-template-columns: 1fr; }
     }
@@ -629,8 +651,12 @@
 
   <main>
     <div class="layout">
-      <aside class="sidebar">
+      <aside class="sidebar" id="catSidebar">
         <div class="sidebar-title">📂 Chuyên mục (8)</div>
+        <button class="mobile-cat-toggle" id="mobileCatToggle" type="button">
+          <span id="mobileCatLabel">📂 Chuyên mục: Tất cả</span>
+          <span class="arrow">▾</span>
+        </button>
         <div class="tabs-bar" id="tabsBar"></div>
       </aside>
       <div class="content-col">
@@ -725,6 +751,9 @@
     }
 
     function renderTabs(totalAll) {
+      const curLabel = state.savedOnly ? 'Đã lưu' : (state.category === 'all' ? 'Tất cả' : state.category);
+      const curCnt = state.savedOnly ? getSaved().length : (state.category === 'all' ? (totalAll || 0) : (state.categories[state.category] || 0));
+      if ($('mobileCatLabel')) $('mobileCatLabel').textContent = `📂 ${curLabel} (${curCnt})`;
       $('tabsBar').innerHTML = CATS.map(c => {
         const label = c === 'all' ? 'Tất cả' : c;
         const cnt = c === 'all' ? (totalAll || 0) : (state.categories[c] || 0);
@@ -737,6 +766,7 @@
           $('savedFilterBtn').classList.remove('active');
           state.category = btn.dataset.cat;
           state.page = 1;
+          $('catSidebar')?.classList.remove('open');
           loadNews();
         };
       });
@@ -1080,6 +1110,7 @@
       }
     });
 
+    $('mobileCatToggle').onclick = () => $('catSidebar').classList.toggle('open');
     $('refreshBtn').onclick = () => { state.savedOnly = false; $('savedFilterBtn').classList.remove('active'); loadNews(true); };
     $('savedFilterBtn').onclick = () => {
       state.savedOnly = !state.savedOnly;
