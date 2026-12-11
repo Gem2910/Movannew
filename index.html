@@ -621,7 +621,7 @@
       category: CATS.includes(initParams.get('cat')) ? initParams.get('cat') : 'all',
       q: (initParams.get('q') || '').trim(),
       page: Math.max(1, parseInt(initParams.get('page') || '1', 10) || 1),
-      limit: 24,
+      limit: 20,
       total: 0,
       categories: {},
       savedOnly: initParams.get('saved') === '1',
@@ -945,8 +945,10 @@
       state.total = filtered.length;
       const totalPages = Math.max(1, Math.ceil(state.total / state.limit));
       if (state.page > totalPages) state.page = totalPages;
-      const start = (state.page - 1) * state.limit;
-      state.lastArticles = filtered.slice(start, start + state.limit);
+      const isHeroPage = !state.savedOnly && state.category === 'all' && !state.q && state.page === 1 && filtered.length >= 4;
+      const start = isHeroPage ? 0 : (state.category === 'all' && !state.q && !state.savedOnly ? 3 + (state.page - 1) * state.limit : (state.page - 1) * state.limit);
+      const count = isHeroPage ? state.limit + 3 : state.limit;
+      state.lastArticles = filtered.slice(start, start + count);
 
       renderTicker();
       renderTabs(allCache.length);
