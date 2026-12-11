@@ -61,9 +61,8 @@
       overflow: hidden;
     }
     .ticker-inner {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 7px 20px;
+      width: 100%;
+      padding: 7px 24px;
       display: flex;
       align-items: center;
       gap: 12px;
@@ -141,9 +140,8 @@
     }
     body.light header { background: rgba(246, 248, 252, 0.96); }
     .header-inner {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 13px 20px;
+      width: 100%;
+      padding: 13px 24px;
       display: flex;
       align-items: center;
       gap: 14px;
@@ -222,53 +220,81 @@
     .btn:disabled { opacity: .45; cursor: not-allowed; }
     .btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 
-    /* Category Tabs */
-    .tabs-bar {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 4px 20px 13px;
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      scrollbar-width: none;
+    /* 2-Column Full-Width Layout: Sidebar Chuyên mục bên trái + Tin tức bên phải */
+    main {
+      width: 100%;
+      padding: 18px 24px 60px;
     }
-    .tabs-bar::-webkit-scrollbar { display: none; }
-    .tab {
-      white-space: nowrap;
-      padding: 7px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
+    .layout {
+      display: grid;
+      grid-template-columns: 235px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .sidebar {
+      position: sticky;
+      top: 74px;
       background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 10px;
+      max-height: calc(100vh - 94px);
+      overflow-y: auto;
+    }
+    .sidebar-title {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .05em;
       color: var(--muted);
-      font-size: 13px;
+      padding: 0 10px 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+    .tabs-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .tab {
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-2);
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
-      display: inline-flex;
+      display: flex;
       align-items: center;
-      gap: 7px;
+      justify-content: space-between;
+      gap: 8px;
       transition: .15s;
     }
-    .tab:hover { color: var(--text); border-color: var(--border-hover); }
+    .tab:hover { background: var(--surface-hover); color: var(--text); }
     .tab.active {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      border-color: transparent;
-      color: #fff;
-      box-shadow: 0 6px 18px -6px rgba(59,130,246,.65);
+      background: var(--accent-soft);
+      border-color: rgba(59,130,246,.38);
+      color: var(--accent);
+      font-weight: 700;
     }
     .tab .cnt {
       font-size: 11px;
       padding: 1px 7px;
       border-radius: 999px;
       background: rgba(148,163,184,.16);
-      color: inherit;
+      color: var(--muted);
     }
-    .tab.active .cnt { background: rgba(255,255,255,.22); }
-
-    /* Main */
-    main {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 22px 20px 60px;
+    .tab.active .cnt { background: var(--accent); color: #fff; }
+    .content-col { min-width: 0; }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; max-height: none; }
+      .tabs-bar { flex-direction: row; flex-wrap: wrap; }
+      .tab { width: auto; }
     }
     .meta-bar {
       display: flex;
@@ -549,25 +575,33 @@
         <span class="kbd">/</span>
       </div>
       <div class="actions">
+        <a class="btn" href="https://jobs.movan.id.vn" target="_blank" rel="noopener noreferrer" style="text-decoration:none">💼 Việc làm</a>
         <button class="btn" id="savedFilterBtn" title="Tin đã lưu">★ Đã lưu <span id="savedCount">0</span></button>
         <button class="btn" id="refreshBtn" title="Làm mới">↻</button>
         <button class="btn" id="themeBtn" title="Đổi giao diện">☀️</button>
       </div>
     </div>
-    <div class="tabs-bar" id="tabsBar"></div>
   </header>
 
   <main>
-    <div class="meta-bar">
-      <div id="statusText">Đang tải tin tức...</div>
-      <div id="pageInfo"></div>
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="sidebar-title">📂 Chuyên mục (8)</div>
+        <div class="tabs-bar" id="tabsBar"></div>
+      </aside>
+      <div class="content-col">
+        <div class="meta-bar">
+          <div id="statusText">Đang tải tin tức...</div>
+          <div id="pageInfo"></div>
+        </div>
+        <div id="heroWrap"></div>
+        <div class="section-head" id="gridHead" style="display:none">
+          <h2 id="gridTitle">Tin mới cập nhật</h2>
+        </div>
+        <div class="grid" id="newsGrid"></div>
+        <div class="pagination" id="pagination"></div>
+      </div>
     </div>
-    <div id="heroWrap"></div>
-    <div class="section-head" id="gridHead" style="display:none">
-      <h2 id="gridTitle">Tin mới cập nhật</h2>
-    </div>
-    <div class="grid" id="newsGrid"></div>
-    <div class="pagination" id="pagination"></div>
   </main>
 
   <button class="to-top" id="toTopBtn" title="Lên đầu trang">↑</button>
