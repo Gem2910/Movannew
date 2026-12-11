@@ -641,7 +641,7 @@
         <span class="kbd">/</span>
       </div>
       <div class="actions">
-        <button class="btn" id="homeBtn" title="Trang chủ">🏠 Home</button>
+        <a class="btn" id="homeBtn" href="https://bio.movan.id.vn" title="Trang chủ Movan" style="text-decoration:none">🏠 Home</a>
         <button class="btn" id="refreshBtn" title="Làm mới">↻</button>
         <button class="btn" id="themeBtn" title="Đổi giao diện">☀️</button>
       </div>
@@ -1107,16 +1107,6 @@
     });
 
     $('mobileCatToggle').onclick = () => $('catSidebar').classList.toggle('open');
-    $('homeBtn').onclick = () => {
-      state.savedOnly = false;
-      state.category = 'all';
-      state.q = '';
-      state.page = 1;
-      $('searchInput').value = '';
-      $('catSidebar')?.classList.remove('open');
-      loadNews();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
     $('refreshBtn').onclick = () => { state.savedOnly = false; loadNews(true); };
     $('themeBtn').onclick = () => {
       const isLight = document.body.classList.toggle('light');
