@@ -4,622 +4,286 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Movan News — Tin Tức Tổng Hợp 24/7</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%233b82f6'/%3E%3Cstop offset='100%25' stop-color='%236366f1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Inter,Arial,sans-serif' font-size='36' font-weight='800'%3EM%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111827'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Inter,Arial,sans-serif' font-size='32' font-weight='700'%3EM%3C/text%3E%3C/svg%3E" />
   <meta name="description" content="Movan News — Cập nhật tin tức Việt Nam, Quốc tế, Tin hot, IT, Design, Kế toán, Nhân sự, Edit 24/7." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #070b14;
-      --bg-2: #0d1322;
-      --surface: #111829;
-      --surface-hover: #172138;
-      --border: rgba(148, 163, 184, 0.14);
-      --border-hover: rgba(96, 165, 250, 0.45);
-      --text: #f1f5f9;
-      --text-2: #cbd5e1;
-      --muted: #8b9bb4;
-      --accent: #3b82f6;
-      --accent-2: #6366f1;
-      --accent-soft: rgba(59, 130, 246, 0.14);
-      --hot: #ef4444;
-      --shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.55);
-      --radius: 16px;
+      --bg: #0c0c0e;
+      --surface: #141417;
+      --surface-2: #1c1c21;
+      --border: #27272a;
+      --border-strong: #3f3f46;
+      --text: #fafafa;
+      --text-2: #d4d4d8;
+      --muted: #a1a1aa;
+      --accent: #fafafa;
+      --accent-fg: #09090b;
+      --tag-bg: #1c1c21;
+      --tag-fg: #d4d4d8;
+      --hot-bg: rgba(239, 68, 68, 0.14);
+      --hot-fg: #f87171;
     }
     body.light {
-      --bg: #f6f8fc;
-      --bg-2: #eef2f9;
+      --bg: #fafafa;
       --surface: #ffffff;
-      --surface-hover: #f8fafc;
-      --border: rgba(15, 23, 42, 0.09);
-      --border-hover: rgba(37, 99, 235, 0.4);
-      --text: #0f172a;
-      --text-2: #334155;
-      --muted: #64748b;
-      --accent: #2563eb;
-      --accent-2: #4f46e5;
-      --accent-soft: rgba(37, 99, 235, 0.1);
-      --shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.12);
+      --surface-2: #f4f4f5;
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
+      --text: #09090b;
+      --text-2: #3f3f46;
+      --muted: #71717a;
+      --accent: #09090b;
+      --accent-fg: #ffffff;
+      --tag-bg: #f4f4f5;
+      --tag-fg: #3f3f46;
+      --hot-bg: #fef2f2;
+      --hot-fg: #dc2626;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      line-height: 1.55;
+      line-height: 1.5;
+      font-size: 14px;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Breaking Ticker - cố định trên cùng */
+    /* Ticker */
     .ticker {
-      position: sticky;
-      top: 0;
-      z-index: 65;
-      background: linear-gradient(90deg, #1b1018, #0c1629);
-      border-bottom: 1px solid var(--border);
-      font-size: 12.5px;
+      position: sticky; top: 0; z-index: 65;
+      background: #240c10;
+      border-bottom: 1px solid rgba(239, 68, 68, 0.28);
+      font-size: 12px;
       overflow: hidden;
     }
-    body.light .ticker { background: linear-gradient(90deg, #fef2f2, #eff6ff); }
+    body.light .ticker { background: #fef2f2; border-bottom-color: #fecaca; }
     .ticker-inner {
-      width: 100%;
-      padding: 7px 24px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
+      width: 100%; padding: 7px 24px;
+      display: flex; align-items: center; gap: 14px;
     }
     .ticker-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-weight: 700;
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: .05em;
-      color: #f87171;
-      white-space: nowrap;
+      font-weight: 700; font-size: 11px; text-transform: uppercase;
+      letter-spacing: .06em; color: #ef4444; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 6px;
     }
-    .pulse {
-      width: 7px; height: 7px; border-radius: 50%;
-      background: var(--hot);
-      box-shadow: 0 0 0 0 rgba(239,68,68,.7);
-      animation: pulse 1.8s infinite;
-    }
-    @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 rgba(239,68,68,.7); }
-      70% { box-shadow: 0 0 0 7px rgba(239,68,68,0); }
-      100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); }
-    }
+    .ticker-dot { width: 6px; height: 6px; border-radius: 50%; background: #ef4444; }
     .ticker-viewport {
-      flex: 1;
-      overflow: hidden;
-      position: relative;
-      mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
-      -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+      flex: 1; overflow: hidden;
+      mask-image: linear-gradient(90deg, transparent, #000 2%, #000 98%, transparent);
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 2%, #000 98%, transparent);
     }
     .ticker-track {
-      display: inline-flex;
-      align-items: center;
-      gap: 28px;
-      white-space: nowrap;
-      will-change: transform;
-      animation: ticker-scroll 110s linear infinite;
+      display: inline-flex; align-items: center; gap: 28px;
+      white-space: nowrap; will-change: transform;
+      animation: ticker-scroll 115s linear infinite;
     }
     .ticker-viewport:hover .ticker-track { animation-play-state: paused; }
     @keyframes ticker-scroll {
-      0% { transform: translate3d(0, 0, 0); }
-      100% { transform: translate3d(-50%, 0, 0); }
+      0% { transform: translate3d(0,0,0); }
+      100% { transform: translate3d(-50%,0,0); }
     }
-    .ticker-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--text-2);
-      text-decoration: none;
-      transition: color .15s;
-    }
-    .ticker-item:hover { color: var(--accent); }
-    .ticker-cat {
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 1px 7px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-    .ticker-sep { color: var(--muted); opacity: .5; }
-    .ticker-date { color: var(--muted); white-space: nowrap; font-size: 12px; display: none; }
-    @media (min-width: 640px) { .ticker-date { display: block; } }
+    .ticker-item { display: inline-flex; align-items: center; gap: 8px; color: var(--text-2); text-decoration: none; }
+    .ticker-item:hover { color: var(--text); text-decoration: underline; }
+    .ticker-cat { font-size: 10.5px; font-weight: 600; color: var(--muted); }
+    .ticker-date { color: var(--muted); white-space: nowrap; font-size: 11.5px; display: none; }
+    @media (min-width: 768px) { .ticker-date { display: block; } }
 
-    /* Header - cố định ngay dưới thanh Tin nóng */
+    /* Header */
     header {
-      position: sticky;
-      top: 34px;
-      z-index: 60;
-      background: rgba(7, 11, 20, 0.96);
+      position: sticky; top: 32px; z-index: 60;
+      background: var(--surface);
       border-bottom: 1px solid var(--border);
     }
-    body.light header { background: rgba(246, 248, 252, 0.96); }
     .header-inner {
-      width: 100%;
-      padding: 13px 24px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      flex-wrap: wrap;
+      width: 100%; padding: 12px 24px;
+      display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
     }
     .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-      font-weight: 800;
-      font-size: 20px;
-      letter-spacing: -0.03em;
-      text-decoration: none;
-      color: var(--text);
+      display: inline-flex; align-items: center; gap: 9px;
+      font-weight: 700; font-size: 16px; letter-spacing: -0.02em;
+      text-decoration: none; color: var(--text);
     }
     .brand-mark {
-      width: 32px; height: 32px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      display: grid;
-      place-items: center;
-      color: #fff;
-      font-size: 15px;
-      font-weight: 800;
-      box-shadow: 0 6px 16px -4px rgba(59,130,246,.5);
+      width: 26px; height: 26px; border-radius: 6px;
+      background: var(--accent); color: var(--accent-fg);
+      display: grid; place-items: center; font-size: 13px; font-weight: 700;
     }
-    .search-wrap {
-      flex: 1;
-      min-width: 210px;
-      max-width: 460px;
-      margin-left: auto;
-      position: relative;
-    }
+    .search-wrap { flex: 1; min-width: 220px; max-width: 440px; margin-left: auto; position: relative; }
     .search-wrap input {
-      width: 100%;
-      padding: 9px 44px 9px 38px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 13.5px;
-      outline: none;
-      transition: border-color .15s, box-shadow .15s;
+      width: 100%; padding: 8px 34px 8px 34px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-size: 13px; outline: none; transition: border-color .15s;
     }
-    .search-wrap input:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft);
-    }
-    .search-icon {
-      position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
-      color: var(--muted); pointer-events: none; font-size: 14px;
-    }
+    .search-wrap input:focus { border-color: var(--border-strong); background: var(--surface); }
+    .search-ico { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); width: 14px; height: 14px; pointer-events: none; }
     .kbd {
-      position: absolute; right: 11px; top: 50%; transform: translateY(-50%);
-      font-size: 11px; color: var(--muted);
-      border: 1px solid var(--border); border-radius: 5px;
-      padding: 1px 6px; pointer-events: none;
+      position: absolute; right: 9px; top: 50%; transform: translateY(-50%);
+      font-size: 11px; color: var(--muted); border: 1px solid var(--border);
+      border-radius: 4px; padding: 0 5px; pointer-events: none;
     }
-    .actions { display: flex; gap: 8px; align-items: center; }
+    .actions { display: flex; gap: 6px; align-items: center; }
     .btn {
-      padding: 8px 13px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: .15s;
+      padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-2); font-size: 12.5px; font-weight: 500;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      text-decoration: none; transition: background .12s, border-color .12s, color .12s;
     }
-    .btn:hover:not(:disabled) { background: var(--surface-hover); border-color: var(--border-hover); }
-    .btn:disabled { opacity: .45; cursor: not-allowed; }
-    .btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+    .btn:hover:not(:disabled) { background: var(--surface-2); border-color: var(--border-strong); color: var(--text); }
+    .btn:disabled { opacity: .4; cursor: not-allowed; }
 
-    /* 2-Column Full-Width Layout: Sidebar Chuyên mục bên trái + Tin tức bên phải */
-    main {
-      width: 100%;
-      padding: 18px 24px 60px;
-    }
-    .layout {
-      display: grid;
-      grid-template-columns: 235px 1fr;
-      gap: 20px;
-      align-items: start;
-    }
+    /* Layout */
+    main { width: 100%; padding: 20px 24px 64px; }
+    .layout { display: grid; grid-template-columns: 230px 1fr; gap: 24px; align-items: start; }
+
+    /* Sidebar */
     .sidebar {
-      position: sticky;
-      top: 108px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px 10px;
-      max-height: calc(100vh - 124px);
-      overflow-y: auto;
+      position: sticky; top: 102px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px 12px;
+      max-height: calc(100vh - 120px); overflow-y: auto;
     }
     .sidebar-title {
-      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-      font-size: 12px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: .05em;
-      color: var(--muted);
-      padding: 0 10px 10px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 8px;
+      font-size: 11px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: .06em; color: var(--muted);
+      padding: 0 8px 8px; margin-bottom: 8px; border-bottom: 1px solid var(--border);
     }
-    .tabs-bar {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
+    .tabs-bar { display: flex; flex-direction: column; gap: 2px; }
     .tab {
-      width: 100%;
-      text-align: left;
-      padding: 8px 10px;
-      border-radius: 10px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text-2);
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      transition: .15s;
+      width: 100%; text-align: left; padding: 7px 8px; border-radius: 7px;
+      border: none; background: transparent; color: var(--text-2);
+      font-size: 12.5px; font-weight: 500; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      transition: background .12s, color .12s;
     }
-    .tab:hover { background: var(--surface-hover); color: var(--text); }
-    .tab.active {
-      background: var(--accent-soft);
-      border-color: rgba(59,130,246,.38);
-      color: var(--accent);
-      font-weight: 700;
-    }
-    .tab .cnt {
-      font-size: 11px;
-      padding: 1px 7px;
-      border-radius: 999px;
-      background: rgba(148,163,184,.16);
-      color: var(--muted);
-    }
-    .tab.active .cnt { background: var(--accent); color: #fff; }
+    .tab:hover { background: var(--surface-2); color: var(--text); }
+    .tab.active { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
+    .tab .cnt { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .tab.active .cnt { color: var(--accent-fg); opacity: .75; }
+
     .mobile-cat-toggle {
-      display: none;
-      width: 100%;
-      padding: 10px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg-2);
-      color: var(--text);
-      font-size: 13.5px;
-      font-weight: 700;
-      cursor: pointer;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      display: none; width: 100%; padding: 9px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      align-items: center; justify-content: space-between;
     }
-    .mobile-cat-toggle .arrow { transition: transform .2s; color: var(--muted); }
     .sidebar.open .mobile-cat-toggle .arrow { transform: rotate(180deg); }
+
+    /* Content */
     .content-col { min-width: 0; }
 
-    /* Ultra-wide / TV (>= 1680px) */
-    @media (min-width: 1680px) {
-      .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    /* Hero Editorial */
+    .hero {
+      display: grid; grid-template-columns: 1.45fr 1fr; gap: 14px;
+      margin-bottom: 22px;
     }
+    .hero-main {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 18px; display: flex; flex-direction: column; gap: 12px;
+      text-decoration: none; color: inherit; transition: border-color .12s;
+    }
+    .hero-main:hover { border-color: var(--border-strong); }
+    .hero-title { font-size: clamp(18px, 2vw, 22px); font-weight: 700; line-height: 1.35; letter-spacing: -0.015em; color: var(--text); }
+    .hero-main:hover .hero-title { text-decoration: underline; }
+    .hero-side { display: flex; flex-direction: column; gap: 14px; }
+    .hero-sub {
+      flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+      text-decoration: none; color: inherit; transition: border-color .12s;
+    }
+    .hero-sub:hover { border-color: var(--border-strong); }
+    .hero-sub-title { font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--text); }
+    .hero-sub:hover .hero-sub-title { text-decoration: underline; }
 
-    /* Laptop (1024px - 1279px) */
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .section-head h2 { font-size: 14px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+
+    /* News Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; display: flex; flex-direction: column; gap: 10px;
+      content-visibility: auto; contain-intrinsic-size: 300px;
+      transition: border-color .12s;
+    }
+    .card:hover { border-color: var(--border-strong); }
+    .card-thumb {
+      width: 100%; aspect-ratio: 16 / 9; border-radius: 7px;
+      overflow: hidden; background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .card-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .badge {
+      font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 5px;
+      background: var(--tag-bg); color: var(--tag-fg); white-space: nowrap;
+    }
+    .badge[data-c="Tin hot trong ngày"] { background: var(--hot-bg); color: var(--hot-fg); }
+    .source { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
+    .card-link {
+      text-decoration: none; color: var(--text); font-size: 14.5px; font-weight: 600; line-height: 1.45;
+      flex: 1; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .card-link:hover { text-decoration: underline; }
+    .card-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11.5px; color: var(--muted); padding-top: 8px; border-top: 1px solid var(--border);
+    }
+    .read-more { color: var(--text); text-decoration: none; font-weight: 600; font-size: 12px; }
+    .read-more:hover { text-decoration: underline; }
+
+    .meta-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 20px; font-size: 12.5px; color: var(--muted); flex-wrap: wrap; gap: 8px;
+    }
+    .skel { height: 260px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); opacity: .6; }
+    .pagination { margin-top: 20px; display: flex; justify-content: center; align-items: center; gap: 10px; }
+    .empty { text-align: center; padding: 56px 20px; color: var(--muted); background: var(--surface); border: 1px dashed var(--border); border-radius: 10px; }
+    footer { border-top: 1px solid var(--border); padding: 20px; text-align: center; font-size: 12px; color: var(--muted); }
+
+    @media (min-width: 1680px) { .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
     @media (max-width: 1279px) and (min-width: 1024px) {
       .layout { grid-template-columns: 205px 1fr; gap: 16px; }
       .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
-
-    /* Tablet & Mobile (<= 1023px): 1 ô gọn, bấm mở bảng chọn xuống */
     @media (max-width: 1023px) {
       .layout { grid-template-columns: 1fr; gap: 14px; }
-      .sidebar {
-        position: static; max-height: none; padding: 8px;
-        border-radius: 12px;
-      }
+      .sidebar { position: sticky; top: 92px; z-index: 55; max-height: calc(100vh - 106px); padding: 8px; }
       .sidebar-title { display: none; }
       .mobile-cat-toggle { display: flex; }
-      .tabs-bar {
-        display: none;
-        flex-direction: column; gap: 4px;
-        margin-top: 8px; padding-top: 8px;
-        border-top: 1px solid var(--border);
-      }
+      .tabs-bar { display: none; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
       .sidebar.open .tabs-bar { display: flex; }
-      .tab { width: 100%; padding: 9px 12px; font-size: 13px; }
-      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
       .hero { grid-template-columns: 1fr; }
     }
-
-    /* Mobile (<= 767px) */
     @media (max-width: 767px) {
       .ticker-inner { padding: 6px 12px; gap: 8px; }
       .header-inner { padding: 10px 12px; gap: 8px; }
-      .brand { font-size: 17px; }
-      .brand-mark { width: 28px; height: 28px; font-size: 13px; border-radius: 8px; }
+      .sidebar { top: 126px; max-height: calc(100vh - 140px); }
       .search-wrap { order: 3; min-width: 100%; max-width: 100%; margin-left: 0; }
       .kbd { display: none; }
-      .actions { margin-left: auto; gap: 6px; }
-      .actions .btn { padding: 7px 10px; font-size: 12px; min-height: 36px; }
+      .actions { margin-left: auto; }
       main { padding: 12px 12px calc(48px + env(safe-area-inset-bottom, 0px)); }
-      .grid { grid-template-columns: 1fr; gap: 12px; }
-      .card { padding: 14px; border-radius: 14px; }
-      .hero-main { padding: 18px; min-height: 200px; border-radius: 16px; }
-      .hero-sub { padding: 14px; }
-      .pagination .btn { min-height: 40px; padding: 8px 14px; }
-      .to-top { right: 14px; bottom: 14px; width: 40px; height: 40px; }
-    }
-    .meta-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 18px;
-      font-size: 13px;
-      color: var(--muted);
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    /* Hero Bento (Page 1, All) */
-    .hero {
-      display: grid;
-      grid-template-columns: 1.45fr 1fr;
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-    @media (max-width: 860px) { .hero { grid-template-columns: 1fr; } }
-    .hero-main {
-      position: relative;
-      border-radius: 20px;
-      padding: 28px;
-      background:
-        radial-gradient(120% 100% at 100% 0%, rgba(59,130,246,.22), transparent 55%),
-        radial-gradient(80% 80% at 0% 100%, rgba(99,102,241,.18), transparent 55%),
-        var(--surface);
-      border: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 18px;
-      text-decoration: none;
-      color: inherit;
-      min-height: 250px;
-      box-shadow: var(--shadow);
-      transition: transform .2s, border-color .2s;
-    }
-    .hero-main:hover { transform: translateY(-2px); border-color: var(--border-hover); }
-    .hero-main .hero-title {
-      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-      font-size: clamp(20px, 2.5vw, 27px);
-      font-weight: 800;
-      line-height: 1.3;
-      letter-spacing: -0.02em;
-    }
-    .hero-side { display: flex; flex-direction: column; gap: 16px; }
-    .hero-sub {
-      flex: 1;
-      border-radius: var(--radius);
-      padding: 18px 20px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-      text-decoration: none;
-      color: inherit;
-      transition: transform .18s, border-color .18s, background .18s;
-    }
-    .hero-sub:hover { transform: translateY(-2px); border-color: var(--border-hover); background: var(--surface-hover); }
-    .hero-sub .hero-sub-title {
-      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-      font-size: 16px;
-      font-weight: 700;
-      line-height: 1.4;
-    }
-
-    /* Section Title */
-    .section-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
-    .section-head h2 {
-      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-      font-size: 17px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    /* Cards Grid */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-      gap: 16px;
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      content-visibility: auto;
-      contain-intrinsic-size: 320px;
-      transition: transform .15s, border-color .15s, background .15s;
-    }
-    .card:hover {
-      transform: translateY(-3px);
-      border-color: var(--border-hover);
-      background: var(--surface-hover);
-      box-shadow: var(--shadow);
-    }
-    .card-thumb {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      border-radius: 11px;
-      overflow: hidden;
-      background: var(--bg-2);
-      border: 1px solid var(--border);
-    }
-    .card-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: transform .35s ease;
-    }
-    .card:hover .card-thumb img,
-    .hero-main:hover .card-thumb img { transform: scale(1.04); }
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      letter-spacing: .01em;
-    }
-    .badge[data-c="Tin hot trong ngày"] { background: rgba(239,68,68,.15); color: #f87171; }
-    .badge[data-c="Việt Nam"] { background: rgba(16,185,129,.15); color: #34d399; }
-    .badge[data-c="Quốc tế"] { background: rgba(14,165,233,.15); color: #38bdf8; }
-    .badge[data-c="Design"] { background: rgba(236,72,153,.15); color: #f472b6; }
-    .badge[data-c="Kế toán"] { background: rgba(245,158,11,.15); color: #fbbf24; }
-    .badge[data-c="Nhân sự"] { background: rgba(168,85,247,.15); color: #c084fc; }
-    .badge[data-c="Edit"] { background: rgba(249,115,22,.15); color: #fb923c; }
-    .badge[data-c="IT"] { background: rgba(99,102,241,.16); color: #818cf8; }
-
-    .source {
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 500;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 150px;
-    }
-    .card-link {
-      text-decoration: none;
-      color: var(--text);
-      font-size: 15.5px;
-      font-weight: 700;
-      line-height: 1.45;
-      flex: 1;
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-    .card-link:hover { color: var(--accent); }
-    .card-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      color: var(--muted);
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-      gap: 8px;
-    }
-    .card-actions { display: flex; align-items: center; gap: 10px; }
-    .save-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      cursor: pointer;
-      font-size: 14px;
-      padding: 2px 4px;
-      border-radius: 6px;
-      transition: color .15s, transform .15s;
-    }
-    .save-btn:hover { color: var(--accent); transform: scale(1.1); }
-    .save-btn.saved { color: #f59e0b; }
-    .read-more {
-      color: var(--accent);
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 12px;
-    }
-
-    /* Skeleton */
-    .skel {
-      height: 168px;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      background: linear-gradient(90deg, var(--surface) 25%, var(--surface-hover) 50%, var(--surface) 75%);
-      background-size: 200% 100%;
-      animation: shimmer 1.3s infinite;
-    }
-    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
-
-    .pagination {
-      margin-top: 32px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 12px;
-    }
-    .empty {
-      text-align: center;
-      padding: 64px 20px;
-      color: var(--muted);
-      background: var(--surface);
-      border: 1px dashed var(--border);
-      border-radius: var(--radius);
-    }
-    .to-top {
-      position: fixed;
-      right: 22px;
-      bottom: 22px;
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 16px;
-      cursor: pointer;
-      box-shadow: var(--shadow);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity .2s, transform .2s;
-    }
-    .to-top.show { opacity: 1; pointer-events: auto; }
-    .to-top:hover { transform: translateY(-2px); border-color: var(--accent); }
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 22px 20px;
-      text-align: center;
-      font-size: 12.5px;
-      color: var(--muted);
+      .grid { grid-template-columns: 1fr; gap: 10px; }
     }
   </style>
 </head>
 <body>
   <div class="ticker">
     <div class="ticker-inner">
-      <span class="ticker-label"><span class="pulse"></span> Tin nóng</span>
+      <span class="ticker-label"><span class="ticker-dot"></span> Tin nóng</span>
       <div class="ticker-viewport">
         <div class="ticker-track" id="tickerTrack">
           <span class="ticker-item">Đang cập nhật bản tin mới nhất...</span>
@@ -636,14 +300,21 @@
         <span>Movan News</span>
       </a>
       <div class="search-wrap">
-        <span class="search-icon">🔍</span>
+        <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         <input id="searchInput" type="search" placeholder="Tìm tiêu đề, nguồn báo, chuyên mục..." autocomplete="off" />
         <span class="kbd">/</span>
       </div>
       <div class="actions">
-        <a class="btn" id="homeBtn" href="https://bio.movan.id.vn" title="Trang chủ Movan" style="text-decoration:none">🏠 Home</a>
-        <button class="btn" id="refreshBtn" title="Làm mới">↻</button>
-        <button class="btn" id="themeBtn" title="Đổi giao diện">☀️</button>
+        <a class="btn" href="https://bio.movan.id.vn" title="Trang chủ Movan">
+          <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+          <span>Home</span>
+        </a>
+        <button class="btn" id="refreshBtn" title="Làm mới">
+          <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+        </button>
+        <button class="btn" id="themeBtn" title="Đổi giao diện">
+          <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
       </div>
     </div>
   </header>
@@ -651,20 +322,21 @@
   <main>
     <div class="layout">
       <aside class="sidebar" id="catSidebar">
-        <div class="sidebar-title">📂 Chuyên mục (8)</div>
+        <div class="sidebar-title">Chuyên mục</div>
         <button class="mobile-cat-toggle" id="mobileCatToggle" type="button">
-          <span id="mobileCatLabel">📂 Chuyên mục: Tất cả</span>
+          <span id="mobileCatLabel">Chuyên mục: Tất cả</span>
           <span class="arrow">▾</span>
         </button>
         <div class="tabs-bar" id="tabsBar"></div>
       </aside>
+
       <div class="content-col">
         <div id="heroWrap"></div>
         <div class="section-head" id="gridHead" style="display:none">
           <h2 id="gridTitle">Tin mới cập nhật</h2>
         </div>
         <div class="grid" id="newsGrid"></div>
-        <div class="meta-bar" style="margin-top:20px;margin-bottom:0">
+        <div class="meta-bar">
           <div id="statusText">Đang tải tin tức...</div>
           <div id="pageInfo"></div>
         </div>
@@ -673,14 +345,21 @@
     </div>
   </main>
 
-  <button class="to-top" id="toTopBtn" title="Lên đầu trang">↑</button>
-
-  <footer>
-    © 2026 Movan News • Bản tin tổng hợp đa chuyên mục tự động 24/7
-  </footer>
+  <footer>© 2026 Movan News • news.movan.id.vn</footer>
 
   <script>
     const CATS = ['all', 'Tin hot trong ngày', 'Việt Nam', 'Quốc tế', 'IT', 'Design', 'Kế toán', 'Nhân sự', 'Edit'];
+    const PIXABAY_POOL = {
+      'Tin hot trong ngày': ['https://cdn.pixabay.com/photo/2016/11/29/09/32/concept-1868728_640.jpg', 'https://cdn.pixabay.com/photo/2017/05/10/19/29/robot-2301646_640.jpg'],
+      'Việt Nam': ['https://cdn.pixabay.com/photo/2016/11/18/17/20/living-room-1835923_640.jpg', 'https://cdn.pixabay.com/photo/2015/05/31/10/55/man-791049_640.jpg'],
+      'Quốc tế': ['https://cdn.pixabay.com/photo/2016/11/29/09/32/concept-1868728_640.jpg', 'https://cdn.pixabay.com/photo/2015/07/28/22/01/office-865091_640.jpg'],
+      'IT': ['https://cdn.pixabay.com/photo/2016/11/19/14/00/code-1839406_640.jpg', 'https://cdn.pixabay.com/photo/2016/11/23/14/45/coding-1853305_640.jpg', 'https://cdn.pixabay.com/photo/2015/09/05/20/02/coding-924920_640.jpg'],
+      'Design': ['https://cdn.pixabay.com/photo/2016/03/26/13/09/workspace-1280538_640.jpg', 'https://cdn.pixabay.com/photo/2016/11/29/06/18/home-office-1867761_640.jpg'],
+      'Kế toán': ['https://cdn.pixabay.com/photo/2015/02/02/11/09/office-620822_640.jpg', 'https://cdn.pixabay.com/photo/2015/01/08/18/29/entrepreneur-593358_640.jpg'],
+      'Nhân sự': ['https://cdn.pixabay.com/photo/2017/07/31/11/21/people-2557396_640.jpg', 'https://cdn.pixabay.com/photo/2016/11/22/23/40/hands-1851218_640.jpg'],
+      'Edit': ['https://cdn.pixabay.com/photo/2015/07/17/22/43/student-849825_640.jpg', 'https://cdn.pixabay.com/photo/2016/03/26/13/09/workspace-1280538_640.jpg']
+    };
+
     const initParams = new URLSearchParams(location.search);
     const state = {
       category: CATS.includes(initParams.get('cat')) ? initParams.get('cat') : 'all',
@@ -689,175 +368,89 @@
       limit: 20,
       total: 0,
       categories: {},
-      savedOnly: initParams.get('saved') === '1',
       lastArticles: []
     };
-    const SAVED_KEY = 'mv_saved_articles_v1';
-    let restoreScrollPending = true;
 
-    function syncUrl() {
-      const p = new URLSearchParams();
-      if (state.savedOnly) {
-        p.set('saved', '1');
-      } else {
-        if (state.category && state.category !== 'all') p.set('cat', state.category);
-        if (state.q) p.set('q', state.q);
-        if (state.page > 1) p.set('page', String(state.page));
-      }
-      const qs = p.toString();
-      history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
-    }
+    const CACHE_KEY = 'mv_news_cache_v2';
+    let allCache = [];
+    let tickerBuilt = false;
+    let restoreScrollPending = true;
 
     const $ = id => document.getElementById(id);
     const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     const safeUrl = u => (/^https?:\/\//i.test(String(u || '').trim()) ? esc(String(u).trim()) : '#');
 
-    function getSaved() {
-      try { return JSON.parse(localStorage.getItem(SAVED_KEY) || '[]'); } catch { return []; }
-    }
-    function setSaved(list) {
-      localStorage.setItem(SAVED_KEY, JSON.stringify(list));
-      if ($('savedCount')) $('savedCount').textContent = list.length;
-    }
-    function isSaved(id) { return getSaved().some(x => x.id === id); }
-    function toggleSave(article) {
-      let list = getSaved();
-      if (list.some(x => x.id === article.id)) list = list.filter(x => x.id !== article.id);
-      else list.unshift(article);
-      setSaved(list.slice(0, 100));
-      if (state.savedOnly) renderSavedView();
-      else renderCurrent();
-    }
-
     function timeAgo(str) {
       if (!str) return 'Mới cập nhật';
-      const normalized = str.includes('T') ? str : str.replace(' ', 'T') + '+07:00';
-      const d = new Date(normalized);
+      const d = new Date(str.includes('T') ? str : str.replace(' ', 'T') + '+07:00');
       if (isNaN(d.getTime())) return str.slice(0, 16);
       const mins = Math.max(0, Math.floor((Date.now() - d.getTime()) / 60000));
       if (mins < 1) return 'Vừa xong';
       if (mins < 60) return `${mins} phút trước`;
       const hrs = Math.floor(mins / 60);
       if (hrs < 24) return `${hrs} giờ trước`;
-      const days = Math.floor(hrs / 24);
-      return `${days} ngày trước`;
+      return `${Math.floor(hrs / 24)} ngày trước`;
     }
 
-    function showSkeletons() {
-      $('heroWrap').innerHTML = '';
-      $('gridHead').style.display = 'none';
-      $('newsGrid').innerHTML = Array.from({ length: 9 }, () => '<div class="skel"></div>').join('');
+    function syncUrl() {
+      const p = new URLSearchParams();
+      if (state.category !== 'all') p.set('cat', state.category);
+      if (state.q) p.set('q', state.q);
+      if (state.page > 1) p.set('page', String(state.page));
+      const qs = p.toString();
+      history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
+    }
+
+    function getPixabay(a) {
+      const pool = PIXABAY_POOL[a.category] || PIXABAY_POOL['IT'];
+      return pool[Math.abs(Number(a.id) || 0) % pool.length];
+    }
+
+    function renderThumb(a, isHero = false) {
+      const fallback = getPixabay(a);
+      const src = /^https?:\/\//i.test(a.image || '') ? esc(a.image) : fallback;
+      const onerr = a.image ? `onerror="this.onerror=null;this.src='${fallback}'"` : '';
+      return `<div class="card-thumb" style="${isHero ? 'aspect-ratio:16/8' : ''}"><img src="${src}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" ${onerr}></div>`;
+    }
+
+    function renderTicker() {
+      if (tickerBuilt || !allCache.length) return;
+      const cats = ['Việt Nam', 'Quốc tế', 'IT', 'Design', 'Kế toán', 'Nhân sự', 'Edit'];
+      const picks = [];
+      for (const c of cats) picks.push(...allCache.filter(x => x.category === c).slice(0, 2));
+      const list = picks.length ? picks : allCache.slice(0, 12);
+      const html = list.map(a =>
+        `<a class="ticker-item" href="${safeUrl(a.link)}" target="_blank" rel="noopener noreferrer">` +
+        `<span class="ticker-cat">[${esc(a.category)}]</span>` +
+        `<span>${esc(a.title)}</span>` +
+        `<span style="opacity:.35">/</span></a>`
+      ).join('');
+      const track = $('tickerTrack');
+      track.innerHTML = html + html;
+      track.style.animationDuration = `${Math.max(80, list.length * 9)}s`;
+      tickerBuilt = true;
     }
 
     function renderTabs(totalAll) {
-      const curLabel = state.savedOnly ? 'Đã lưu' : (state.category === 'all' ? 'Tất cả' : state.category);
-      const curCnt = state.savedOnly ? getSaved().length : (state.category === 'all' ? (totalAll || 0) : (state.categories[state.category] || 0));
-      if ($('mobileCatLabel')) $('mobileCatLabel').textContent = `📂 ${curLabel} (${curCnt})`;
+      const curLabel = state.category === 'all' ? 'Tất cả' : state.category;
+      const curCnt = state.category === 'all' ? (totalAll || 0) : (state.categories[state.category] || 0);
+      if ($('mobileCatLabel')) $('mobileCatLabel').textContent = `${curLabel} (${curCnt})`;
       $('tabsBar').innerHTML = CATS.map(c => {
         const label = c === 'all' ? 'Tất cả' : c;
         const cnt = c === 'all' ? (totalAll || 0) : (state.categories[c] || 0);
-        const active = !state.savedOnly && state.category === c;
-        return `<button class="tab ${active ? 'active' : ''}" data-cat="${esc(c)}">${esc(label)} <span class="cnt">${cnt}</span></button>`;
+        return `<button class="tab ${state.category === c ? 'active' : ''}" data-cat="${esc(c)}"><span>${esc(label)}</span><span class="cnt">${cnt}</span></button>`;
       }).join('');
       $('tabsBar').querySelectorAll('.tab').forEach(btn => {
         btn.onclick = () => {
-          state.savedOnly = false;
           state.category = btn.dataset.cat;
           state.page = 1;
           $('catSidebar')?.classList.remove('open');
-          loadNews();
+          applyFilterAndRender();
         };
       });
     }
 
-    const FALLBACK_THEMES = {
-      'Tin hot trong ngày': ['#ef4444', '#f97316', '🔥'],
-      'Việt Nam': ['#10b981', '#06b6d4', '🇻🇳'],
-      'Quốc tế': ['#0ea5e9', '#6366f1', '🌍'],
-      'IT': ['#6366f1', '#3b82f6', '💻'],
-      'Design': ['#ec4899', '#8b5cf6', '🎨'],
-      'Kế toán': ['#f59e0b', '#10b981', '📊'],
-      'Nhân sự': ['#a855f7', '#ec4899', '👥'],
-      'Edit': ['#f97316', '#ef4444', '🎬']
-    };
-
-    function getFallbackSvg(category, source) {
-      const [c1, c2, icon] = FALLBACK_THEMES[category] || ['#3b82f6', '#6366f1', '📰'];
-      const label = esc(category || 'Movan News');
-      const sub = esc((source || 'Movan News').slice(0, 26));
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
-        <defs>
-          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="${c1}" stop-opacity="0.32"/>
-            <stop offset="100%" stop-color="${c2}" stop-opacity="0.14"/>
-          </linearGradient>
-        </defs>
-        <rect width="640" height="360" fill="#0f172a"/>
-        <rect width="640" height="360" fill="url(#g)"/>
-        <circle cx="540" cy="70" r="120" fill="${c1}" fill-opacity="0.14"/>
-        <circle cx="90" cy="310" r="140" fill="${c2}" fill-opacity="0.14"/>
-        <text x="50%" y="46%" text-anchor="middle" font-size="64">${icon}</text>
-        <text x="50%" y="66%" text-anchor="middle" fill="#f1f5f9" font-family="Inter,sans-serif" font-size="22" font-weight="700">${label}</text>
-        <text x="50%" y="78%" text-anchor="middle" fill="#94a3b8" font-family="Inter,sans-serif" font-size="14">${sub}</text>
-      </svg>`;
-      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-    }
-
-    const PIXABAY_POOL = {
-      'Tin hot trong ngày': [
-        'https://cdn.pixabay.com/photo/2016/11/29/09/32/concept-1868728_640.jpg',
-        'https://cdn.pixabay.com/photo/2017/05/10/19/29/robot-2301646_640.jpg'
-      ],
-      'Việt Nam': [
-        'https://cdn.pixabay.com/photo/2016/11/18/17/20/living-room-1835923_640.jpg',
-        'https://cdn.pixabay.com/photo/2015/05/31/10/55/man-791049_640.jpg'
-      ],
-      'Quốc tế': [
-        'https://cdn.pixabay.com/photo/2016/11/29/09/32/concept-1868728_640.jpg',
-        'https://cdn.pixabay.com/photo/2015/07/28/22/01/office-865091_640.jpg'
-      ],
-      'IT': [
-        'https://cdn.pixabay.com/photo/2016/11/19/14/00/code-1839406_640.jpg',
-        'https://cdn.pixabay.com/photo/2016/11/23/14/45/coding-1853305_640.jpg',
-        'https://cdn.pixabay.com/photo/2015/09/05/20/02/coding-924920_640.jpg',
-        'https://cdn.pixabay.com/photo/2017/08/10/08/47/laptop-2620118_640.jpg'
-      ],
-      'Design': [
-        'https://cdn.pixabay.com/photo/2016/03/26/13/09/workspace-1280538_640.jpg',
-        'https://cdn.pixabay.com/photo/2016/11/29/06/18/home-office-1867761_640.jpg'
-      ],
-      'Kế toán': [
-        'https://cdn.pixabay.com/photo/2015/02/02/11/09/office-620822_640.jpg',
-        'https://cdn.pixabay.com/photo/2015/01/08/18/29/entrepreneur-593358_640.jpg'
-      ],
-      'Nhân sự': [
-        'https://cdn.pixabay.com/photo/2017/07/31/11/21/people-2557396_640.jpg',
-        'https://cdn.pixabay.com/photo/2016/11/22/23/40/hands-1851218_640.jpg'
-      ],
-      'Edit': [
-        'https://cdn.pixabay.com/photo/2015/07/17/22/43/student-849825_640.jpg',
-        'https://cdn.pixabay.com/photo/2016/03/26/13/09/workspace-1280538_640.jpg'
-      ]
-    };
-
-    function getPixabayFallback(a) {
-      const pool = PIXABAY_POOL[a.category] || PIXABAY_POOL['IT'];
-      const idx = Math.abs(Number(a.id) || 0) % pool.length;
-      return pool[idx];
-    }
-
-    function renderThumb(a, isHero = false) {
-      const pixabay = getPixabayFallback(a);
-      const svgFallback = getFallbackSvg(a.category, a.source);
-      const src = /^https?:\/\//i.test(a.image || '') ? esc(a.image) : pixabay;
-      const onerr = a.image
-        ? `onerror="this.onerror=function(){this.onerror=null;this.src='${svgFallback}'};this.src='${pixabay}'"`
-        : `onerror="this.onerror=null;this.src='${svgFallback}'"`;
-      return `<div class="card-thumb" style="${isHero ? 'aspect-ratio:16/8;margin-bottom:4px' : ''}"><img src="${src}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" ${onerr}></div>`;
-    }
-
     function renderCard(a) {
-      const saved = isSaved(a.id);
       return `
         <article class="card">
           ${renderThumb(a)}
@@ -867,143 +460,19 @@
           </div>
           <a class="card-link" href="${safeUrl(a.link)}" target="_blank" rel="noopener noreferrer">${esc(a.title)}</a>
           <div class="card-footer">
-            <span>🕒 ${esc(timeAgo(a.created_at))}</span>
-            <div class="card-actions">
-              <button class="save-btn ${saved ? 'saved' : ''}" data-save-id="${a.id}" title="${saved ? 'Bỏ lưu' : 'Lưu tin'}">${saved ? '★' : '☆'}</button>
-              <a class="read-more" href="${safeUrl(a.link)}" target="_blank" rel="noopener noreferrer">Đọc →</a>
-            </div>
+            <span>${esc(timeAgo(a.created_at))}</span>
+            <a class="read-more" href="${safeUrl(a.link)}" target="_blank" rel="noopener noreferrer">Đọc ↗</a>
           </div>
         </article>`;
     }
 
-    function bindSaveButtons(list) {
-      const map = new Map(list.map(x => [String(x.id), x]));
-      $('newsGrid').querySelectorAll('[data-save-id]').forEach(btn => {
-        btn.onclick = () => {
-          const item = map.get(btn.dataset.saveId);
-          if (item) toggleSave(item);
-        };
-      });
-    }
-
-    function renderCurrent() {
-      const list = state.lastArticles;
-      if (!list.length) {
-        $('heroWrap').innerHTML = '';
-        $('gridHead').style.display = 'none';
-        $('newsGrid').innerHTML = `<div class="empty" style="grid-column:1/-1">Không tìm thấy bài viết nào phù hợp.</div>`;
-        return;
-      }
-
-      const showHero = !state.savedOnly && state.category === 'all' && !state.q && state.page === 1 && list.length >= 4;
-      let rest = list;
-
-      if (showHero) {
-        const [first, second, third, ...others] = list;
-        rest = others;
-        $('heroWrap').innerHTML = `
-          <section class="hero">
-            <a class="hero-main" href="${esc(first.link || '#')}" target="_blank" rel="noopener noreferrer">
-              ${renderThumb(first, true)}
-              <div class="card-top">
-                <span class="badge" data-c="${esc(first.category)}">${esc(first.category)}</span>
-                <span class="source">${esc(first.source)}</span>
-              </div>
-              <div class="hero-title">${esc(first.title)}</div>
-              <div class="card-footer" style="border-top-color:rgba(148,163,184,.2)">
-                <span>🕒 ${esc(timeAgo(first.created_at))}</span>
-                <span class="read-more">Đọc bài nổi bật →</span>
-              </div>
-            </a>
-            <div class="hero-side">
-              ${[second, third].map(x => `
-                <a class="hero-sub" href="${esc(x.link || '#')}" target="_blank" rel="noopener noreferrer">
-                  <div class="card-top">
-                    <span class="badge" data-c="${esc(x.category)}">${esc(x.category)}</span>
-                    <span class="source">${esc(x.source)}</span>
-                  </div>
-                  <div class="hero-sub-title">${esc(x.title)}</div>
-                  <div style="font-size:12px;color:var(--muted)">🕒 ${esc(timeAgo(x.created_at))}</div>
-                </a>
-              `).join('')}
-            </div>
-          </section>`;
-        $('gridHead').style.display = 'flex';
-        $('gridTitle').textContent = 'Tin mới cập nhật';
-      } else {
-        $('heroWrap').innerHTML = '';
-        $('gridHead').style.display = 'none';
-      }
-
-      $('newsGrid').innerHTML = rest.map(renderCard).join('');
-      bindSaveButtons(rest);
-    }
-
-    function renderSavedView() {
-      const saved = getSaved();
-      state.lastArticles = saved;
-      $('heroWrap').innerHTML = '';
-      $('gridHead').style.display = 'flex';
-      $('gridTitle').textContent = `Tin đã lưu (${saved.length})`;
-      $('statusText').textContent = `Đang xem ${saved.length} bài viết đã lưu trên máy của bạn`;
-      $('pageInfo').textContent = '';
-      $('pagination').innerHTML = '';
-      if (!saved.length) {
-        $('newsGrid').innerHTML = `<div class="empty" style="grid-column:1/-1">Bạn chưa lưu bài viết nào. Bấm ☆ trên thẻ tin để lưu đọc sau.</div>`;
-        return;
-      }
-      $('newsGrid').innerHTML = saved.map(renderCard).join('');
-      bindSaveButtons(saved);
-    }
-
-    function renderPagination() {
-      const totalPages = Math.max(1, Math.ceil(state.total / state.limit));
-      $('pageInfo').textContent = `Trang ${state.page} / ${totalPages}`;
-      $('pagination').innerHTML = `
-        <button class="btn" ${state.page <= 1 ? 'disabled' : ''} id="prevBtn">← Trang trước</button>
-        <span style="font-size:13px;color:var(--muted);font-weight:600">${state.page} / ${totalPages}</span>
-        <button class="btn" ${state.page >= totalPages ? 'disabled' : ''} id="nextBtn">Trang sau →</button>
-      `;
-      $('prevBtn').onclick = () => { if (state.page > 1) { state.page--; loadNews(); window.scrollTo({ top: 0, behavior: 'smooth' }); } };
-      $('nextBtn').onclick = () => { if (state.page < totalPages) { state.page++; loadNews(); window.scrollTo({ top: 0, behavior: 'smooth' }); } };
-    }
-
-    const CACHE_KEY = 'mv_news_cache_v1';
-    let allCache = [];
-
-    let tickerBuilt = false;
-    function renderTicker() {
-      if (tickerBuilt || !allCache.length) return;
-      const tickerCats = ['Việt Nam', 'Quốc tế', 'IT', 'Design', 'Kế toán', 'Nhân sự', 'Edit'];
-      const picks = [];
-      for (const cat of tickerCats) {
-        const top = allCache.filter(x => x.category === cat).slice(0, 2);
-        picks.push(...top);
-      }
-      const list = picks.length ? picks : allCache.slice(0, 12);
-      const html = list.map(a =>
-        `<a class="ticker-item" href="${esc(a.link || '#')}" target="_blank" rel="noopener noreferrer">` +
-        `<span class="ticker-cat">${esc(a.category)}</span>` +
-        `<span>${esc(a.title)}</span>` +
-        `<span class="ticker-sep">•</span>` +
-        `</a>`
-      ).join('');
-      // Nhân đôi dãy tin để cuộn tròn vô tận không bị giật
-      const track = $('tickerTrack');
-      track.innerHTML = html + html;
-      track.style.animationDuration = `${Math.max(70, list.length * 9)}s`;
-      tickerBuilt = true;
-    }
-
     function applyFilterAndRender() {
       syncUrl();
-      if (state.savedOnly) { renderSavedView(); return; }
-      const q = state.q.toLowerCase();
+      renderTicker();
       let filtered = allCache;
-      if (state.category && state.category !== 'all') {
-        filtered = filtered.filter(x => x.category === state.category);
-      }
-      if (q) {
+      if (state.category !== 'all') filtered = filtered.filter(x => x.category === state.category);
+      if (state.q) {
+        const q = state.q.toLowerCase();
         filtered = filtered.filter(x =>
           x.title.toLowerCase().includes(q) ||
           x.source.toLowerCase().includes(q) ||
@@ -1013,133 +482,129 @@
       state.total = filtered.length;
       const totalPages = Math.max(1, Math.ceil(state.total / state.limit));
       if (state.page > totalPages) state.page = totalPages;
-      const isHeroPage = !state.savedOnly && state.category === 'all' && !state.q && state.page === 1 && filtered.length >= 4;
-      const start = isHeroPage ? 0 : (state.category === 'all' && !state.q && !state.savedOnly ? 3 + (state.page - 1) * state.limit : (state.page - 1) * state.limit);
-      const count = isHeroPage ? state.limit + 3 : state.limit;
-      state.lastArticles = filtered.slice(start, start + count);
 
-      renderTicker();
+      const isHeroPage = state.category === 'all' && !state.q && state.page === 1 && filtered.length >= 4;
+      const start = isHeroPage ? 0 : (state.category === 'all' && !state.q ? 3 + (state.page - 1) * state.limit : (state.page - 1) * state.limit);
+      const count = isHeroPage ? state.limit + 3 : state.limit;
+      const list = filtered.slice(start, start + count);
+
       renderTabs(allCache.length);
-      renderCurrent();
-      renderPagination();
-      $('statusText').textContent = `Hiển thị ${state.lastArticles.length} / ${state.total} bài viết`;
+
+      if (!list.length) {
+        $('heroWrap').innerHTML = '';
+        $('gridHead').style.display = 'none';
+        $('newsGrid').innerHTML = `<div class="empty" style="grid-column:1/-1">Không tìm thấy bài viết nào phù hợp.</div>`;
+      } else {
+        let rest = list;
+        if (isHeroPage) {
+          const [first, second, third, ...others] = list;
+          rest = others;
+          $('heroWrap').innerHTML = `
+            <section class="hero">
+              <a class="hero-main" href="${safeUrl(first.link)}" target="_blank" rel="noopener noreferrer">
+                ${renderThumb(first, true)}
+                <div class="card-top">
+                  <span class="badge" data-c="${esc(first.category)}">${esc(first.category)}</span>
+                  <span class="source">${esc(first.source)}</span>
+                </div>
+                <div class="hero-title">${esc(first.title)}</div>
+                <div class="card-footer">
+                  <span>${esc(timeAgo(first.created_at))}</span>
+                  <span class="read-more">Đọc bài ↗</span>
+                </div>
+              </a>
+              <div class="hero-side">
+                ${[second, third].map(x => `
+                  <a class="hero-sub" href="${safeUrl(x.link)}" target="_blank" rel="noopener noreferrer">
+                    <div class="card-top">
+                      <span class="badge" data-c="${esc(x.category)}">${esc(x.category)}</span>
+                      <span class="source">${esc(x.source)}</span>
+                    </div>
+                    <div class="hero-sub-title">${esc(x.title)}</div>
+                    <div style="font-size:11.5px;color:var(--muted)">${esc(timeAgo(x.created_at))}</div>
+                  </a>
+                `).join('')}
+              </div>
+            </section>`;
+          $('gridHead').style.display = 'flex';
+        } else {
+          $('heroWrap').innerHTML = '';
+          $('gridHead').style.display = 'none';
+        }
+        $('newsGrid').innerHTML = rest.map(renderCard).join('');
+      }
+
+      $('statusText').textContent = `Hiển thị ${list.length} / ${state.total.toLocaleString('vi-VN')} bài viết`;
+      $('pageInfo').textContent = `Trang ${state.page} / ${totalPages}`;
+      $('pagination').innerHTML = `
+        <button class="btn" ${state.page <= 1 ? 'disabled' : ''} id="prevBtn">Trang trước</button>
+        <span style="font-size:12.5px;color:var(--muted)">${state.page} / ${totalPages}</span>
+        <button class="btn" ${state.page >= totalPages ? 'disabled' : ''} id="nextBtn">Trang sau</button>
+      `;
+      $('prevBtn').onclick = () => { if (state.page > 1) { state.page--; applyFilterAndRender(); window.scrollTo({ top: 0, behavior: 'smooth' }); } };
+      $('nextBtn').onclick = () => { if (state.page < totalPages) { state.page++; applyFilterAndRender(); window.scrollTo({ top: 0, behavior: 'smooth' }); } };
 
       if (restoreScrollPending) {
         restoreScrollPending = false;
-        const savedY = parseInt(sessionStorage.getItem('mv_scroll_y') || '0', 10);
-        if (savedY > 0) requestAnimationFrame(() => window.scrollTo(0, savedY));
+        const y = parseInt(sessionStorage.getItem('mv_scroll_y') || '0', 10);
+        if (y > 0) requestAnimationFrame(() => window.scrollTo(0, y));
       }
     }
 
     async function loadNews(forceRefresh = false) {
-      // 1. Nếu đã có dữ liệu trong RAM & không bấm Làm mới -> lọc tức thì 0ms!
-      if (!forceRefresh && allCache.length > 0) {
-        applyFilterAndRender();
-        return;
-      }
-
-      // 2. Stale-While-Revalidate: hiện ngay từ sessionStorage nếu có (< 5ms)
       let hadCache = false;
       if (!forceRefresh) {
         try {
-          const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null');
-          if (cached && Array.isArray(cached.articles) && cached.articles.length) {
-            allCache = cached.articles;
-            state.categories = cached.categories || {};
-            hadCache = true;
+          const c = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null');
+          if (c && Array.isArray(c.articles) && c.articles.length) {
+            allCache = c.articles; state.categories = c.categories || {}; hadCache = true;
             applyFilterAndRender();
-            if (Date.now() - (cached.ts || 0) < 60000) return;
+            if (Date.now() - (c.ts || 0) < 60000) return;
           }
         } catch {}
       }
-
-      if (!hadCache) {
-        showSkeletons();
-        $('statusText').textContent = 'Đang cập nhật bản tin...';
-      }
-
+      if (!hadCache) $('newsGrid').innerHTML = Array.from({ length: 8 }, () => '<div class="skel"></div>').join('');
       try {
         const r = await fetch(`/api/news?limit=2500${forceRefresh ? '&refresh=1' : ''}`, {
           headers: { 'X-Requested-With': 'MovanWeb' }
         });
         const d = await r.json();
-        if (!d.success) throw new Error(d.error || 'Không thể tải tin');
-        allCache = d.articles || [];
-        state.categories = d.categories || {};
-        tickerBuilt = false;
-        try {
-          sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), categories: state.categories, articles: allCache }));
-        } catch {}
+        if (!d.success) throw new Error();
+        allCache = d.articles || []; state.categories = d.categories || {}; tickerBuilt = false;
+        try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), categories: state.categories, articles: allCache })); } catch {}
         applyFilterAndRender();
       } catch {
-        if (!hadCache) {
-          $('newsGrid').innerHTML = `<div class="empty" style="grid-column:1/-1">Tạm thời không tải được bản tin. Vui lòng bấm ↻ để thử lại.</div>`;
-          $('statusText').textContent = 'Không thể tải bản tin';
-        }
+        if (!hadCache) $('newsGrid').innerHTML = `<div class="empty" style="grid-column:1/-1">Không tải được bản tin. Vui lòng thử lại.</div>`;
       }
     }
 
-    // Init theme & date
-    if (localStorage.getItem('mv_theme') === 'light') {
-      document.body.classList.add('light');
-      $('themeBtn').textContent = '🌙';
-    }
+    if (localStorage.getItem('mv_news_theme_v2') === 'light') document.body.classList.add('light');
     $('todayDate').textContent = new Intl.DateTimeFormat('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date());
+    if (state.q) $('searchInput').value = state.q;
 
     let searchTimer;
     $('searchInput').addEventListener('input', e => {
       clearTimeout(searchTimer);
-      searchTimer = setTimeout(() => {
-        state.savedOnly = false;
-        state.q = e.target.value.trim();
-        state.page = 1;
-        loadNews();
-      }, 250);
+      searchTimer = setTimeout(() => { state.q = e.target.value.trim(); state.page = 1; applyFilterAndRender(); }, 200);
     });
-
     document.addEventListener('keydown', e => {
-      if (e.key === '/' && document.activeElement !== $('searchInput')) {
-        e.preventDefault();
-        $('searchInput').focus();
-      } else if (e.key === 'Escape' && document.activeElement === $('searchInput')) {
-        $('searchInput').value = '';
-        $('searchInput').blur();
-        if (state.q) { state.q = ''; state.page = 1; loadNews(); }
-      }
+      if (e.key === '/' && document.activeElement !== $('searchInput')) { e.preventDefault(); $('searchInput').focus(); }
+      else if (e.key === 'Escape' && document.activeElement === $('searchInput')) { $('searchInput').value = ''; $('searchInput').blur(); if (state.q) { state.q = ''; state.page = 1; applyFilterAndRender(); } }
     });
-
     $('mobileCatToggle').onclick = () => $('catSidebar').classList.toggle('open');
-    $('refreshBtn').onclick = () => { state.savedOnly = false; loadNews(true); };
+    $('refreshBtn').onclick = () => loadNews(true);
     $('themeBtn').onclick = () => {
       const isLight = document.body.classList.toggle('light');
-      localStorage.setItem('mv_theme', isLight ? 'light' : 'dark');
-      $('themeBtn').textContent = isLight ? '🌙' : '☀️';
+      localStorage.setItem('mv_news_theme_v2', isLight ? 'light' : 'dark');
     };
 
-    let scrollTick = false, saveScrollTimer;
+    let saveScrollTimer;
     window.addEventListener('scroll', () => {
-      if (!scrollTick) {
-        scrollTick = true;
-        requestAnimationFrame(() => {
-          $('toTopBtn').classList.toggle('show', window.scrollY > 360);
-          scrollTick = false;
-        });
-      }
       clearTimeout(saveScrollTimer);
-      saveScrollTimer = setTimeout(() => {
-        sessionStorage.setItem('mv_scroll_y', String(Math.floor(window.scrollY)));
-      }, 150);
+      saveScrollTimer = setTimeout(() => sessionStorage.setItem('mv_scroll_y', String(Math.floor(window.scrollY))), 150);
     }, { passive: true });
-    $('toTopBtn').onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 
-    if (state.q) $('searchInput').value = state.q;
-    if (state.savedOnly) {
-      $('savedFilterBtn').classList.add('active');
-      renderTabs(0);
-      renderSavedView();
-    } else {
-      loadNews();
-    }
+    loadNews();
   </script>
 </body>
 </html>
