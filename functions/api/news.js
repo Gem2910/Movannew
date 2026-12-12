@@ -10,14 +10,36 @@ const SEC_HEADERS = {
   'Referrer-Policy': 'no-referrer'
 };
 
-// Sliding-window Rate Limiter (tối đa 60 req / 60s / IP)
+const BOT_UA_RE = /curl|wget|python|scrapy|httpclient|go-http-client|axios|node-fetch|postman|insomnia|headless|playwright|puppeteer|selenium|phantom|bot|spider|crawl/i;
+
+function isAllowedBrowser(request, expectedHost) {
+  const ua = request.headers.get('User-Agent') || '';
+  if (!ua || ua.length < 20 || BOT_UA_RE.test(ua)) return false;
+
+  const xrw = request.headers.get('X-Requested-With') || '';
+  if (xrw !== 'MovanWeb') return false;
+
+  const sfs = (request.headers.get('Sec-Fetch-Site') || '').toLowerCase();
+  if (sfs && sfs !== 'same-origin') return false;
+
+  const ref = request.headers.get('Referer') || '';
+  if (!ref) return false;
+  try {
+    const refHost = new URL(ref).hostname;
+    if (refHost !== expectedHost && !refHost.endsWith('.movannew.pages.dev') && refHost !== 'movannew.pages.dev') return false;
+  } catch { return false; }
+
+  return true;
+}
+
+// Sliding-window Rate Limiter (tối đa 25 req / 60s / IP)
 const ipHits = new Map();
 function checkRateLimit(ip) {
   const now = Date.now();
   const win = 60000;
   let arr = ipHits.get(ip) || [];
   arr = arr.filter(t => now - t < win);
-  if (arr.length >= 60) {
+  if (arr.length >= 25) {
     ipHits.set(ip, arr);
     return false;
   }
@@ -106,6 +128,10 @@ async function fetchAllArticles(env, forceRefresh) {
 
 export async function onRequestGet(context) {
   const { request, env } = context;
+  const host = new URL(request.url).hostname;
+  if (!isAllowedBrowser(request, host)) {
+    return Response.json({ success: false, error: 'Forbidden' }, { status: 403, headers: SEC_HEADERS });
+  }
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
   if (!checkRateLimit(ip)) {
     return Response.json(
