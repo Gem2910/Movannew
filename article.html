@@ -91,38 +91,64 @@
       return new Intl.DateTimeFormat('vi-VN', { hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit', year:'numeric' }).format(dt);
     }
 
-    function renderArticle(a, allItems) {
+    async function renderArticle(a, allItems) {
       document.title = `${a.title || 'Bản tin'} — Movan News`;
       const metaDesc = document.querySelector('meta[name="description"]');
       if (metaDesc) metaDesc.setAttribute('content', (a.summary || a.description || a.title || '').slice(0, 155));
       document.getElementById('crumbCat').textContent = a.category || 'Tin tức';
 
       const imgHtml = a.image && safeUrl(a.image) !== '#'
-        ? `<img class="cover" src="${safeUrl(a.image)}" alt="${esc(a.title)}" loading="eager" onerror="this.style.display='none'" />`
-        : '';
+        ? `<img id="articleCover" class="cover" src="${safeUrl(a.image)}" alt="${esc(a.title)}" loading="eager" onerror="this.style.display='none'" />`
+        : `<img id="articleCover" class="cover" style="display:none" alt="${esc(a.title)}" />`;
 
-      const summaryText = a.summary || a.description || `Bản tin thuộc chuyên mục ${a.category || 'Tổng hợp'}, được Movan News chọn lọc từ nguồn ${a.source || 'báo chí uy tín'}. Bạn có thể xem chi tiết đầy đủ tại trang nguồn gốc bên dưới.`;
+      const fallbackSummary = a.summary || a.description || '';
 
       document.getElementById('articleRoot').innerHTML = `
         <article class="article-card">
           <div class="meta">
             <span class="badge">${esc(a.category || 'Tin tức')}</span>
-            <span>Nguồn: <strong>${esc(a.source || 'Tổng hợp')}</strong></span>
+            <span>Nguồn: <strong>${esc(a.source || 'Movan News')}</strong></span>
             <span>•</span>
             <span>${esc(formatDate(a.created_at))}</span>
           </div>
           <h1>${esc(a.title)}</h1>
           ${imgHtml}
-          <p class="summary">${esc(summaryText)}</p>
-          <div class="note">
-            <strong>Ghi chú biên tập:</strong> Bản tin này được tổng hợp và phân loại tự động bởi <strong>Movan News</strong> nhằm giúp độc giả nắm bắt nhanh tiêu điểm trong ngày. Toàn bộ nội dung chi tiết và bản quyền bài viết thuộc về cơ quan báo chí gốc <strong>${esc(a.source || '')}</strong>.
+          <div id="articleBody" class="summary">
+            ${fallbackSummary ? `<p style="margin-bottom:14px;">${esc(fallbackSummary)}</p>` : ''}
+            <p style="color:var(--muted);font-size:13px;">Đang tải đầy đủ nội dung bài viết...</p>
           </div>
           <div class="cta-row">
-            <a class="btn" href="/">← Xem thêm tin khác</a>
-            <a class="cta-primary" href="${safeUrl(a.link)}" target="_blank" rel="noopener noreferrer">Đọc bài gốc tại ${esc(a.source || 'nguồn')} ↗</a>
+            <a class="btn" href="/">← Quay lại trang chủ</a>
+            <span style="font-size:12px;color:var(--muted);">Tổng hợp bởi Movan News • Nguồn: ${esc(a.source || 'Báo chí')}</span>
           </div>
         </article>
       `;
+
+      // Fetch full clean paragraphs directly onto Movan News (no external redirect)
+      if (a.link && safeUrl(a.link) !== '#') {
+        try {
+          const r = await fetch(`/api/article?url=${encodeURIComponent(a.link)}`);
+          const d = await r.json();
+          const bodyEl = document.getElementById('articleBody');
+          const coverEl = document.getElementById('articleCover');
+          if (coverEl && coverEl.style.display === 'none' && d.image && safeUrl(d.image) !== '#') {
+            coverEl.src = safeUrl(d.image);
+            coverEl.style.display = 'block';
+          }
+          if (bodyEl) {
+            if (d.paragraphs && d.paragraphs.length) {
+              bodyEl.innerHTML = d.paragraphs.map(p => `<p style="margin-bottom:14px;">${esc(p)}</p>`).join('');
+            } else if (fallbackSummary) {
+              bodyEl.innerHTML = `<p style="margin-bottom:14px;">${esc(fallbackSummary)}</p>`;
+            } else {
+              bodyEl.innerHTML = `<p style="color:var(--muted);">Nội dung bài viết đang được cập nhật.</p>`;
+            }
+          }
+        } catch {
+          const bodyEl = document.getElementById('articleBody');
+          if (bodyEl && fallbackSummary) bodyEl.innerHTML = `<p>${esc(fallbackSummary)}</p>`;
+        }
+      }
 
       const related = (allItems || []).filter(x => x.category === a.category && x.link !== a.link).slice(0, 6);
       if (related.length) {
