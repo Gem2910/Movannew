@@ -426,7 +426,7 @@
       for (const c of cats) picks.push(...allCache.filter(x => x.category === c).slice(0, 2));
       const list = picks.length ? picks : allCache.slice(0, 12);
       const html = list.map(a =>
-        `<a class="ticker-item" href="/article?id=${encodeURIComponent(a.id || a.link || '')}">` +
+        `<a class="ticker-item" href="${safeUrl(a.link)}" target="_blank" rel="noopener noreferrer">` +
         `<span class="ticker-cat">[${esc(a.category)}]</span>` +
         `<span>${esc(a.title)}</span>` +
         `<span style="opacity:.35">/</span></a>`
@@ -457,7 +457,6 @@
     }
 
     function renderCard(a) {
-      const detailUrl = `/article?id=${encodeURIComponent(a.id || a.link || '')}`;
       return `
         <article class="card">
           ${renderThumb(a)}
@@ -465,10 +464,10 @@
             <span class="badge" data-c="${esc(a.category)}">${esc(a.category)}</span>
             <span class="source" title="${esc(a.source)}">${esc(a.source)}</span>
           </div>
-          <a class="card-link" href="${detailUrl}">${esc(a.title)}</a>
+          <a class="card-link" href="${safeUrl(a.link)}" target="_blank" rel="noopener noreferrer">${esc(a.title)}</a>
           <div class="card-footer">
             <span>${esc(timeAgo(a.created_at))}</span>
-            <a class="read-more" href="${detailUrl}">Xem chi tiết →</a>
+            <a class="read-more" href="${safeUrl(a.link)}" target="_blank" rel="noopener noreferrer">Đọc ↗</a>
           </div>
         </article>`;
     }
