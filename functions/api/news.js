@@ -121,7 +121,7 @@ async function fetchAllArticles(env, forceRefresh) {
   });
 
   await cache.put(cacheKey, new Response(JSON.stringify(allItems), {
-    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=60' }
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=300' }
   }));
   return allItems;
 }
@@ -182,7 +182,7 @@ export async function onRequestGet(context) {
       categories,
       articles
     }, {
-      headers: { ...SEC_HEADERS, 'Cache-Control': 'public, max-age=60, stale-while-revalidate=120' }
+      headers: { ...SEC_HEADERS, 'Cache-Control': 'public, max-age=300, stale-while-revalidate=300' }
     });
   } catch {
     return Response.json({ success: false, error: 'Unable to load feed' }, { status: 500, headers: SEC_HEADERS });
