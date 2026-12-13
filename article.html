@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chi tiết bản tin — Movan News</title>
+  <meta name="description" content="Đọc tóm tắt bản tin, thông tin nguồn và các tin tức liên quan mới nhất tại Movan News." />
+  <style>
+    :root { --bg:#0c0c0e; --card:#141417; --border:#27272a; --text:#e4e4e7; --muted:#a1a1aa; --accent:#3b82f6; }
+    body.light { --bg:#f8fafc; --card:#ffffff; --border:#e2e8f0; --text:#0f172a; --muted:#64748b; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:Inter,system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); line-height:1.7; padding:24px 16px 40px; }
+    .wrap { max-width:820px; margin:0 auto; }
+    .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; padding-bottom:14px; border-bottom:1px solid var(--border); gap:12px; }
+    .brand { font-weight:800; font-size:17px; color:var(--text); text-decoration:none; letter-spacing:.4px; }
+    .top-actions { display:flex; gap:8px; }
+    .btn { color:var(--muted); text-decoration:none; font-size:13px; border:1px solid var(--border); background:var(--card); padding:6px 12px; border-radius:8px; cursor:pointer; }
+    .btn:hover { color:var(--text); border-color:#52525b; }
+    .crumb { font-size:12px; color:var(--muted); margin-bottom:16px; display:flex; gap:6px; flex-wrap:wrap; }
+    .crumb a { color:var(--muted); text-decoration:none; }
+    .crumb a:hover { color:var(--text); }
+    .article-card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:26px; margin-bottom:24px; }
+    .meta { display:flex; flex-wrap:wrap; align-items:center; gap:10px; font-size:12px; color:var(--muted); margin-bottom:14px; }
+    .badge { padding:3px 9px; border-radius:999px; background:rgba(59,130,246,.15); color:#60a5fa; font-weight:600; font-size:11px; }
+    h1 { font-size:24px; line-height:1.35; color:var(--text); margin-bottom:18px; }
+    .cover { width:100%; max-height:420px; object-fit:cover; border-radius:10px; border:1px solid var(--border); margin-bottom:20px; display:block; }
+    .summary { font-size:15px; color:var(--text); margin-bottom:18px; }
+    .note { font-size:13px; color:var(--muted); background:rgba(127,127,127,.07); border:1px solid var(--border); border-radius:10px; padding:14px 16px; margin-bottom:20px; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; padding-top:16px; border-top:1px solid var(--border); }
+    .cta-primary { display:inline-flex; align-items:center; gap:6px; background:#2563eb; color:#fff; text-decoration:none; font-size:13px; font-weight:600; padding:10px 18px; border-radius:9px; }
+    .cta-primary:hover { background:#1d4ed8; }
+    .sec-title { font-size:15px; font-weight:700; margin-bottom:12px; color:var(--text); }
+    .rel-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px; margin-bottom:28px; }
+    .rel-item { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; text-decoration:none; color:var(--text); display:flex; flex-direction:column; justify-content:space-between; gap:8px; }
+    .rel-item:hover { border-color:#52525b; }
+    .rel-title { font-size:13.5px; font-weight:600; line-height:1.45; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .rel-meta { font-size:11px; color:var(--muted); display:flex; justify-content:space-between; }
+    footer { padding-top:16px; border-top:1px solid var(--border); display:flex; flex-wrap:wrap; gap:12px 18px; justify-content:space-between; font-size:12px; color:var(--muted); }
+    footer a { color:var(--muted); text-decoration:none; }
+    footer a:hover { color:var(--text); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="brand" href="/">MOVAN NEWS</a>
+      <div class="top-actions">
+        <a class="btn" href="/">← Trang chủ</a>
+        <button class="btn" id="themeBtn" type="button">Sáng / Tối</button>
+      </div>
+    </header>
+
+    <nav class="crumb" id="crumb">
+      <a href="/">Trang chủ</a> <span>/</span> <span id="crumbCat">Tin tức</span>
+    </nav>
+
+    <main id="articleRoot">
+      <div class="article-card" style="text-align:center;color:var(--muted);padding:48px 20px;">Đang tải nội dung bản tin...</div>
+    </main>
+
+    <section id="relatedSec" style="display:none;">
+      <div class="sec-title">Tin liên quan cùng chuyên mục</div>
+      <div class="rel-grid" id="relatedGrid"></div>
+    </section>
+
+    <footer>
+      <span>© 2026 Movan News</span>
+      <nav style="display:flex;gap:14px;flex-wrap:wrap;">
+        <a href="/about.html">Giới thiệu</a>
+        <a href="/contact.html">Liên hệ</a>
+        <a href="/privacy.html">Chính sách bảo mật</a>
+        <a href="/terms.html">Điều khoản</a>
+      </nav>
+    </footer>
+  </div>
+
+  <script>
+    if (localStorage.getItem('mv_news_theme_v2') === 'light') document.body.classList.add('light');
+    document.getElementById('themeBtn').onclick = () => {
+      const isLight = document.body.classList.toggle('light');
+      localStorage.setItem('mv_news_theme_v2', isLight ? 'light' : 'dark');
+    };
+
+    const esc = s => String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    const safeUrl = u => { try { const p = new URL(u); return (p.protocol === 'https:' || p.protocol === 'http:') ? p.href : '#'; } catch { return '#'; } };
+
+    function formatDate(d) {
+      if (!d) return 'Mới cập nhật';
+      const dt = new Date(d);
+      if (isNaN(dt.getTime())) return String(d);
+      return new Intl.DateTimeFormat('vi-VN', { hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit', year:'numeric' }).format(dt);
+    }
+
+    function renderArticle(a, allItems) {
+      document.title = `${a.title || 'Bản tin'} — Movan News`;
+      const metaDesc = document.querySelector('meta[name="description"]');
+      if (metaDesc) metaDesc.setAttribute('content', (a.summary || a.description || a.title || '').slice(0, 155));
+      document.getElementById('crumbCat').textContent = a.category || 'Tin tức';
+
+      const imgHtml = a.image && safeUrl(a.image) !== '#'
+        ? `<img class="cover" src="${safeUrl(a.image)}" alt="${esc(a.title)}" loading="eager" onerror="this.style.display='none'" />`
+        : '';
+
+      const summaryText = a.summary || a.description || `Bản tin thuộc chuyên mục ${a.category || 'Tổng hợp'}, được Movan News chọn lọc từ nguồn ${a.source || 'báo chí uy tín'}. Bạn có thể xem chi tiết đầy đủ tại trang nguồn gốc bên dưới.`;
+
+      document.getElementById('articleRoot').innerHTML = `
+        <article class="article-card">
+          <div class="meta">
+            <span class="badge">${esc(a.category || 'Tin tức')}</span>
+            <span>Nguồn: <strong>${esc(a.source || 'Tổng hợp')}</strong></span>
+            <span>•</span>
+            <span>${esc(formatDate(a.created_at))}</span>
+          </div>
+          <h1>${esc(a.title)}</h1>
+          ${imgHtml}
+          <p class="summary">${esc(summaryText)}</p>
+          <div class="note">
+            <strong>Ghi chú biên tập:</strong> Bản tin này được tổng hợp và phân loại tự động bởi <strong>Movan News</strong> nhằm giúp độc giả nắm bắt nhanh tiêu điểm trong ngày. Toàn bộ nội dung chi tiết và bản quyền bài viết thuộc về cơ quan báo chí gốc <strong>${esc(a.source || '')}</strong>.
+          </div>
+          <div class="cta-row">
+            <a class="btn" href="/">← Xem thêm tin khác</a>
+            <a class="cta-primary" href="${safeUrl(a.link)}" target="_blank" rel="noopener noreferrer">Đọc bài gốc tại ${esc(a.source || 'nguồn')} ↗</a>
+          </div>
+        </article>
+      `;
+
+      const related = (allItems || []).filter(x => x.category === a.category && x.link !== a.link).slice(0, 6);
+      if (related.length) {
+        document.getElementById('relatedSec').style.display = 'block';
+        document.getElementById('relatedGrid').innerHTML = related.map(r => {
+          const rid = encodeURIComponent(r.id || r.link || '');
+          return `
+            <a class="rel-item" href="/article?id=${rid}">
+              <div class="rel-title">${esc(r.title)}</div>
+              <div class="rel-meta">
+                <span>${esc(r.source || '')}</span>
+                <span>${esc(formatDate(r.created_at).split(',')[0])}</span>
+              </div>
+            </a>
+          `;
+        }).join('');
+      }
+    }
+
+    async function init() {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('id') || '';
+      let allItems = [];
+      try {
+        const cached = localStorage.getItem('mv_news_cache_v3');
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (Array.isArray(parsed.items)) allItems = parsed.items;
+        }
+      } catch {}
+
+      let found = allItems.find(x => String(x.id || '') === id || String(x.link || '') === id);
+      if (!found) {
+        try {
+          const res = await fetch('/api/news', { headers: { 'X-Requested-With': 'MovanWeb' } });
+          const data = await res.json();
+          allItems = data.items || data.data || [];
+          found = allItems.find(x => String(x.id || '') === id || String(x.link || '') === id) || allItems[0];
+        } catch {}
+      }
+
+      if (found) {
+        renderArticle(found, allItems);
+      } else {
+        document.getElementById('articleRoot').innerHTML = `
+          <div class="article-card" style="text-align:center;padding:40px 20px;">
+            <p style="color:var(--muted);margin-bottom:16px;">Không tìm thấy bản tin này hoặc bài viết đã cũ.</p>
+            <a class="cta-primary" href="/">← Quay lại trang chủ Movan News</a>
+          </div>
+        `;
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
