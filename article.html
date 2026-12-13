@@ -124,10 +124,10 @@
         </article>
       `;
 
-      // Fetch full clean paragraphs directly onto Movan News (no external redirect)
+      // Fetch AI-summarized key points directly onto Movan News (cached 24h on Edge)
       if (a.link && safeUrl(a.link) !== '#') {
         try {
-          const r = await fetch(`/api/article?url=${encodeURIComponent(a.link)}`);
+          const r = await fetch(`/api/article?url=${encodeURIComponent(a.link)}&title=${encodeURIComponent(a.title || '')}`);
           const d = await r.json();
           const bodyEl = document.getElementById('articleBody');
           const coverEl = document.getElementById('articleCover');
@@ -136,12 +136,21 @@
             coverEl.style.display = 'block';
           }
           if (bodyEl) {
-            if (d.paragraphs && d.paragraphs.length) {
+            if (d.aiSummary && (d.aiSummary.lead || (d.aiSummary.keyPoints && d.aiSummary.keyPoints.length))) {
+              const s = d.aiSummary;
+              const pointsHtml = (s.keyPoints || []).length
+                ? `<div class="note" style="margin:18px 0;"><div style="font-weight:700;color:var(--text);margin-bottom:8px;">Những ý chính cần nắm</div><ul style="padding-left:18px;margin:0;">${s.keyPoints.map(pt => `<li style="margin-bottom:6px;color:var(--text);">${esc(pt)}</li>`).join('')}</ul></div>`
+                : '';
+              const takeawayHtml = s.takeaway
+                ? `<p style="margin-top:14px;color:var(--muted);"><strong style="color:var(--text);">Nhận định:</strong> ${esc(s.takeaway)}</p>`
+                : '';
+              bodyEl.innerHTML = `${s.lead ? `<p style="margin-bottom:14px;font-size:15.5px;">${esc(s.lead)}</p>` : ''}${pointsHtml}${takeawayHtml}`;
+            } else if (d.paragraphs && d.paragraphs.length) {
               bodyEl.innerHTML = d.paragraphs.map(p => `<p style="margin-bottom:14px;">${esc(p)}</p>`).join('');
             } else if (fallbackSummary) {
               bodyEl.innerHTML = `<p style="margin-bottom:14px;">${esc(fallbackSummary)}</p>`;
             } else {
-              bodyEl.innerHTML = `<p style="color:var(--muted);">Nội dung bài viết đang được cập nhật.</p>`;
+              bodyEl.innerHTML = `<p style="color:var(--muted);">Nội dung bản tin đang được biên tập.</p>`;
             }
           }
         } catch {
